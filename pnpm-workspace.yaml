@@ -2,9 +2,7 @@ packages:
   - directus
   - app
   - api
-  - docs
   - packages/*
-  - tests/*
 
 catalog:
   '@ngneat/falso': '6.4.0'
