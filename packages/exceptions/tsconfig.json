@@ -1,0 +1,7 @@
+{
+	"extends": "@wbce-d9/tsconfig/node22",
+	"compilerOptions": {
+		"outDir": "dist"
+	},
+	"include": ["src"]
+}

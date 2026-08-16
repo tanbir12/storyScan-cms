@@ -1,0 +1,226 @@
+# @wbce-d9/app
+
+## 10.1.0
+
+### Minor Changes
+
+- 41d2185: configure (revisions|activity).item to work as a m2a (alias) field
+- 41d2185: Add date_created and date_updated on directus_users table
+
+## 10.0.5
+
+### Patch Changes
+
+- b2847d6: Bump vite
+
+## 10.0.4
+
+### Patch Changes
+
+- 1b20ba2: Bump deps
+
+## 10.0.3
+
+### Patch Changes
+
+- eeea793: Fix vulnerabilities
+
+## 10.0.2
+
+### Patch Changes
+
+- 839d3c7: Bump happy-dom to 20.8.9 for security fix
+
+## 10.0.1
+
+### Patch Changes
+
+- 205431f: Bump handlebars to 4.7.9 for security fix
+
+## 10.0.0
+
+### Major Changes
+
+- 6310473: Rebrand Directus 9 to d9 by La Webcapsule: new branding, logos, updated documentation site
+  (d9.webcapsule.io), and OpenID client fixes
+
+### Patch Changes
+
+- 5a896e5: Rebrand Directus to d9: update docs, logos, sidebar loader, and fix broken CDN image references
+
+## 9.35.1
+
+### Patch Changes
+
+- c1ae2c0: Bump lodash from 4.17.21 to 4.17.23
+- b830a2e: Update @fullcalendar packages
+- Updated dependencies [1f4d43f]
+  - @wbce-d9/composables@10.0.1
+
+## 9.35.0
+
+### Minor Changes
+
+- 18cfe9c: Add a way to define check constraints through api and web app
+
+### Patch Changes
+
+- 3eb24d9: Bump storybook from 7.0.6 to 7.6.21
+  - @wbce-d9/composables@10.0.0
+
+## 9.34.0
+
+### Minor Changes
+
+- a020496: When creating new collection, default id is uuid
+
+## 9.33.8
+
+### Patch Changes
+
+- 3e418cf: Bump happy-dom to 20.0.2
+
+## 9.33.7
+
+### Patch Changes
+
+- Updated dependencies [a561d87]
+  - @wbce-d9/composables@10.0.0
+
+## 9.33.6
+
+### Patch Changes
+
+- bdcd952: Security update change, manual and dependabot updates
+- Updated dependencies [bdcd952]
+  - @wbce-d9/composables@9.29.2
+
+## 9.33.5
+
+### Patch Changes
+
+- 0cc629f: Bump dependencies
+
+## 9.33.4
+
+### Patch Changes
+
+- 49466be: Display directus version instead of api version
+
+## 9.33.3
+
+### Patch Changes
+
+- 3e74c9e: Add transversal session_id for activity audit
+  - @wbce-d9/composables@9.29.1
+
+## 9.33.2
+
+### Patch Changes
+
+- @wbce-d9/composables@9.29.1
+
+## 9.33.1
+
+### Patch Changes
+
+- 0a073d4: Bump vite from 4.5.6 to 4.5.10
+
+## 9.33.0
+
+### Minor Changes
+
+- 03314e1: Switched from vm2 to isolated-vm to sandbox the "Run Script" functionality in Flows
+
+## 9.32.0
+
+### Minor Changes
+
+- 40644e2: npm security updates
+
+### Patch Changes
+
+- Updated dependencies [40644e2]
+  - @wbce-d9/composables@9.29.0
+
+## 9.31.0
+
+### Minor Changes
+
+- af89302: npm security updates
+
+### Patch Changes
+
+- Updated dependencies [af89302]
+  - @wbce-d9/composables@9.28.0
+
+## 9.30.0
+
+### Minor Changes
+
+- 91ab5d6: fix security vulnerabilies and authentification issues
+
+### Patch Changes
+
+- @wbce-d9/composables@9.27.2
+
+## 9.29.1
+
+### Patch Changes
+
+- b59e970: npm security updates
+- Updated dependencies [b59e970]
+  - @wbce-d9/composables@9.27.1
+
+## 9.29.0
+
+### Minor Changes
+
+- 9d909a7: Cosmetic change on presets panel
+
+## 9.28.0
+
+### Minor Changes
+
+- 7c1b7c7: Fix M2M panel visualization for collections
+
+### Patch Changes
+
+- Updated dependencies [7c1b7c7]
+  - @wbce-d9/composables@9.27.0
+
+## 9.27.0
+
+### Minor Changes
+
+- Added bookmark support for users module
+
+## 9.26.4
+
+### Patch Changes
+
+- @wbce-d9/composables@9.26.4
+
+## 9.26.3
+
+### Patch Changes
+
+- f1b4684: change package organization
+- Updated dependencies [f1b4684]
+  - @wbce-d9/composables@9.26.3
+
+## 9.26.2
+
+### Patch Changes
+
+- 973f4bb: update packages
+- Updated dependencies [973f4bb]
+  - @wbce-d9/composables@9.26.2
+
+## 9.26.1
+
+### Patch Changes
+
+- 9e4a63a: @directus9
+- Updated dependencies [9e4a63a]
+  - @wbce-d9/composables@9.26.1

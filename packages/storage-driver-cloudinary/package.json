@@ -1,0 +1,45 @@
+{
+	"name": "@wbce-d9/storage-driver-cloudinary",
+	"version": "10.0.2",
+	"type": "module",
+	"scripts": {
+		"build": "tsc --build",
+		"dev": "tsc --watch",
+		"test": "vitest --watch=false"
+	},
+	"description": "Cloudinary file storage abstraction for `@wbce-d9/storage`",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/LaWebcapsule/d9.git",
+		"directory": "packages/storage-driver-cloudinary"
+	},
+	"funding": "https://github.com/LaWebcapsule/d9?sponsor=1",
+	"license": "GPL-3.0",
+	"author": "Rijk van Zanten <rijkvanzanten@me.com>",
+	"exports": {
+		".": "./dist/index.js",
+		"./package.json": "./package.json"
+	},
+	"main": "dist/index.js",
+	"files": [
+		"dist",
+		"!**/*.d.ts?(.map)"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"dependencies": {
+		"@wbce-d9/storage": "workspace:*",
+		"@wbce-d9/utils": "workspace:*",
+		"p-queue": "catalog:",
+		"undici": "catalog:"
+	},
+	"devDependencies": {
+		"@ngneat/falso": "catalog:",
+		"@types/node": "catalog:",
+		"@vitest/coverage-v8": "catalog:",
+		"@wbce-d9/tsconfig": "workspace:*",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

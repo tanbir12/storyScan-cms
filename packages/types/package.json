@@ -1,0 +1,44 @@
+{
+	"name": "@wbce-d9/types",
+	"version": "10.1.0",
+	"type": "module",
+	"scripts": {
+		"build": "tsc --build",
+		"dev": "tsc --watch"
+	},
+	"description": "Shared types for Directus",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/LaWebcapsule/d9.git",
+		"directory": "packages/types"
+	},
+	"funding": "https://github.com/LaWebcapsule/d9?sponsor=1",
+	"license": "GPL-3.0",
+	"author": "Rijk van Zanten <rijkvanzanten@me.com>",
+	"exports": {
+		".": "./dist/index.js",
+		"./package.json": "./package.json"
+	},
+	"main": "dist/index.js",
+	"files": [
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"devDependencies": {
+		"@wbce-d9/constants": "workspace:*",
+		"@wbce-d9/schema": "workspace:*",
+		"@types/geojson": "catalog:",
+		"@wbce-d9/tsconfig": "catalog:",
+		"express": "catalog:",
+		"geojson": "catalog:",
+		"knex": "catalog:",
+		"pino": "catalog:",
+		"typescript": "catalog:",
+		"vue": "catalog:",
+		"vue-router": "catalog:",
+		"zod": "catalog:",
+		"@types/express": "4.17.17"
+	}
+}

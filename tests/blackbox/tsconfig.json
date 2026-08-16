@@ -1,0 +1,35 @@
+{
+	"compilerOptions": {
+		"checkJs": true,
+		"allowUnreachableCode": false,
+		"allowUnusedLabels": false,
+		"exactOptionalPropertyTypes": true,
+		"noFallthroughCasesInSwitch": true,
+		"noImplicitOverride": true,
+		"noImplicitReturns": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"declaration": true,
+		"allowSyntheticDefaultImports": true,
+		"forceConsistentCasingInFileNames": true,
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"verbatimModuleSyntax": false,
+		"noPropertyAccessFromIndexSignature": false,
+		"noUncheckedIndexedAccess": false,
+		"strict": true,
+		"skipLibCheck": true,
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"isolatedModules": false,
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"paths": {
+			"@common/*": ["./common/*"],
+			"@query/*": ["./query/*"],
+			"@schema/*": ["./schema/*"],
+			"@utils/*": ["./utils/*"]
+		}
+	},
+	"include": ["**/*.ts"]
+}
