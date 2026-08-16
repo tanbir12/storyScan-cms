@@ -678,6 +678,9 @@ importers:
       copyfiles:
         specifier: 2.4.1
         version: 2.4.1
+      cross-env:
+        specifier: ^10.1.0
+        version: 10.1.0
       form-data:
         specifier: 4.0.6
         version: 4.0.6
