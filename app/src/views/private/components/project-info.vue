@@ -38,6 +38,25 @@ export default defineComponent({
 	text-align: left;
 	background-color: var(--background-normal-alt);
 
+	:deep(.latency-indicator) {
+		color: #870ff7 !important;
+
+		.v-icon {
+			--v-icon-color: #870ff7 !important;
+			color: #870ff7 !important;
+
+			i,
+			svg {
+				color: #870ff7 !important;
+				fill: #870ff7 !important;
+			}
+		}
+
+		.v-progress-circular {
+			--v-progress-circular-color: #870ff7 !important;
+		}
+	}
+
 	.name-container {
 		flex-grow: 1;
 		width: 100px;

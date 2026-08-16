@@ -1,7 +1,7 @@
 <template>
 	<div v-tooltip.bottom.end="latencyTooltip" class="latency-indicator">
 		<v-progress-circular v-if="!lastLatency" indeterminate />
-		<v-icon v-else :name="icon" />
+		<v-icon v-else :name="icon" color="#870ff7" />
 	</div>
 </template>
 
@@ -79,7 +79,23 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.v-progress-circular {
-	--v-progress-circular-size: 23px;
+.latency-indicator {
+	color: #870ff7;
+
+	.v-progress-circular {
+		--v-progress-circular-size: 23px;
+		--v-progress-circular-color: #870ff7;
+	}
+
+	:deep(.v-icon) {
+		--v-icon-color: #870ff7 !important;
+		color: #870ff7 !important;
+
+		i,
+		svg {
+			color: #870ff7 !important;
+			fill: #870ff7 !important;
+		}
+	}
 }
 </style>
