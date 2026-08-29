@@ -6,9 +6,9 @@ import type { RequestHandler } from 'express';
 import asyncHandler from '../utils/async-handler.js';
 
 const useCollection = (collection: string): RequestHandler =>
-	asyncHandler(async (req, _res, next) => {
-		req.collection = collection;
-		next();
-	});
+  asyncHandler(async (req, _res, next) => {
+    req.collection = collection;
+    next();
+  });
 
 export default useCollection;

@@ -9,18 +9,18 @@ import { getSimpleHash } from '@wbce-d9/utils';
  * https://github.com/knex/knex/blob/fff6eb15d7088d4198650a2c6e673dedaf3b8f36/lib/schema/tablecompiler.js#L282-L297
  */
 export function getDefaultIndexName(
-	type: 'unique' | 'foreign' | 'index',
-	collection: string,
-	fields: string | string[]
+  type: 'unique' | 'foreign' | 'index',
+  collection: string,
+  fields: string | string[]
 ): string {
-	if (!Array.isArray(fields)) fields = fields ? [fields] : [];
-	const table = collection.replace(/\.|-/g, '_');
-	const indexName = (table + '_' + fields.join('_') + '_' + type).toLowerCase();
+  if (!Array.isArray(fields)) fields = fields ? [fields] : [];
+  const table = collection.replace(/\.|-/g, '_');
+  const indexName = (table + '_' + fields.join('_') + '_' + type).toLowerCase();
 
-	if (indexName.length <= 60) return indexName;
+  if (indexName.length <= 60) return indexName;
 
-	const suffix = `__${getSimpleHash(indexName)}_${type}`;
-	const prefix = indexName.substring(0, 60 - suffix.length);
+  const suffix = `__${getSimpleHash(indexName)}_${type}`;
+  const prefix = indexName.substring(0, 60 - suffix.length);
 
-	return `${prefix}${suffix}`;
+  return `${prefix}${suffix}`;
 }

@@ -7,8 +7,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const apiPkgPath = resolve(__dirname, '../../package.json');
 
 const { name, version } = JSON.parse(readFileSync(apiPkgPath, 'utf8')) as {
-	name: string;
-	version: string;
+  name: string;
+  version: string;
 };
 
 const mainPkgPath = resolve(dirname(apiPkgPath), '../../../../../../package.json');

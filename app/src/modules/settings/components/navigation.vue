@@ -1,21 +1,21 @@
 <template>
-	<v-list nav>
-		<v-list-item v-for="item in navItems" :key="item.to" :to="item.to">
-			<v-list-item-icon><v-icon :name="item.icon" /></v-list-item-icon>
-			<v-list-item-content>
-				<v-text-overflow :text="item.name" />
-			</v-list-item-content>
-		</v-list-item>
+  <v-list nav>
+    <v-list-item v-for="item in navItems" :key="item.to" :to="item.to">
+      <v-list-item-icon><v-icon :name="item.icon" /></v-list-item-icon>
+      <v-list-item-content>
+        <v-text-overflow :text="item.name" />
+      </v-list-item-content>
+    </v-list-item>
 
-		<v-divider />
+    <v-divider />
 
-		<v-list-item v-for="item in externalItems" :key="item.href" :href="item.href">
-			<v-list-item-icon><v-icon :name="item.icon" /></v-list-item-icon>
-			<v-list-item-content>
-				<v-text-overflow :text="item.name" />
-			</v-list-item-content>
-		</v-list-item>
-	</v-list>
+    <v-list-item v-for="item in externalItems" :key="item.href" :href="item.href">
+      <v-list-item-icon><v-icon :name="item.icon" /></v-list-item-icon>
+      <v-list-item-content>
+        <v-text-overflow :text="item.name" />
+      </v-list-item-content>
+    </v-list-item>
+  </v-list>
 </template>
 
 <script lang="ts">
@@ -24,80 +24,80 @@ import { computed, defineComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 export default defineComponent({
-	setup() {
-		const { t } = useI18n();
-		const { info } = useServerStore();
-		const version = info?.directus?.mainVersion;
+  setup() {
+    const { t } = useI18n();
+    const { info } = useServerStore();
+    const version = info?.directus?.mainVersion;
 
-		const navItems = [
-			{
-				icon: 'public',
-				name: t('settings_project'),
-				to: `/settings/project`,
-			},
-			{
-				icon: 'list_alt',
-				name: t('settings_data_model'),
-				to: `/settings/data-model`,
-			},
-			{
-				icon: 'admin_panel_settings',
-				name: t('settings_permissions'),
-				to: `/settings/roles`,
-			},
-			{
-				icon: 'bookmark',
-				name: t('settings_presets'),
-				to: `/settings/presets`,
-			},
-			{
-				icon: 'translate',
-				name: t('settings_translation_strings'),
-				to: `/settings/translation-strings`,
-			},
-			{
-				icon: 'anchor',
-				name: t('settings_webhooks'),
-				to: `/settings/webhooks`,
-			},
-			{
-				icon: 'bolt',
-				name: t('settings_flows'),
-				to: `/settings/flows`,
-			},
-		];
+    const navItems = [
+      {
+        icon: 'public',
+        name: t('settings_project'),
+        to: `/settings/project`,
+      },
+      {
+        icon: 'list_alt',
+        name: t('settings_data_model'),
+        to: `/settings/data-model`,
+      },
+      {
+        icon: 'admin_panel_settings',
+        name: t('settings_permissions'),
+        to: `/settings/roles`,
+      },
+      {
+        icon: 'bookmark',
+        name: t('settings_presets'),
+        to: `/settings/presets`,
+      },
+      {
+        icon: 'translate',
+        name: t('settings_translation_strings'),
+        to: `/settings/translation-strings`,
+      },
+      {
+        icon: 'anchor',
+        name: t('settings_webhooks'),
+        to: `/settings/webhooks`,
+      },
+      {
+        icon: 'bolt',
+        name: t('settings_flows'),
+        to: `/settings/flows`,
+      },
+    ];
 
-		const externalItems = computed(() => {
-			return [
-				{
-					icon: 'bug_report',
-					name: t('report_bug'),
-					href: 'https://storyscan.byteknot.in/',
-				},
-			];
-		});
+    const externalItems = computed(() => {
+      return [
+        {
+          icon: 'bug_report',
+          name: t('report_bug'),
+          href: 'https://storyscan.byteknot.in/',
+        },
+      ];
+    });
 
-		return { version, navItems, externalItems };
-	},
+    return { version, navItems, externalItems };
+  },
 });
 </script>
 
 <style scoped>
 .version .v-icon {
-	color: var(--foreground-subdued);
-	transition: color var(--fast) var(--transition);
+  color: var(--foreground-subdued);
+  transition: color var(--fast) var(--transition);
 }
 
 .version :deep(.v-text-overflow) {
-	color: var(--foreground-subdued);
-	transition: color var(--fast) var(--transition);
+  color: var(--foreground-subdued);
+  transition: color var(--fast) var(--transition);
 }
 
 .version:hover .v-icon {
-	color: var(--foreground-normal-alt);
+  color: var(--foreground-normal-alt);
 }
 
 .version:hover :deep(.v-text-overflow) {
-	color: var(--foreground-normal-alt);
+  color: var(--foreground-normal-alt);
 }
 </style>

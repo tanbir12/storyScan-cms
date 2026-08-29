@@ -1,19 +1,19 @@
 <template>
-	<div v-if="active" class="v-tab-item">
-		<slot v-bind="{ active, toggle }" />
-	</div>
+  <div v-if="active" class="v-tab-item">
+    <slot v-bind="{ active, toggle }" />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { useGroupable } from '@wbce-d9/composables';
 
 interface Props {
-	/** Custom value to use for selection state */
-	value?: string | number;
+  /** Custom value to use for selection state */
+  value?: string | number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-	value: undefined,
+  value: undefined,
 });
 
 const { active, toggle } = useGroupable({ value: props.value, group: 'v-tabs-items' });

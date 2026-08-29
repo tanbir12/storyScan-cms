@@ -15,11 +15,11 @@ const variables = JSON.stringify({ id: 1 });
 const additionalProperty = 'test';
 
 test('should get query from request query for GET method', async () => {
-	const request = { method: 'GET', query: { query, variables, additionalProperty } } as unknown as Request;
-	expect(getGraphqlQueryAndVariables(request)).toEqual({ query, variables });
+  const request = { method: 'GET', query: { query, variables, additionalProperty } } as unknown as Request;
+  expect(getGraphqlQueryAndVariables(request)).toEqual({ query, variables });
 });
 
 test('should get query from request body for other methods', async () => {
-	const request = { method: 'POST', body: { query, variables, additionalProperty } } as unknown as Request;
-	expect(getGraphqlQueryAndVariables(request)).toEqual({ query, variables });
+  const request = { method: 'POST', body: { query, variables, additionalProperty } } as unknown as Request;
+  expect(getGraphqlQueryAndVariables(request)).toEqual({ query, variables });
 });

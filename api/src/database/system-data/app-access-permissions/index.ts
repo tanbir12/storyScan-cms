@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { requireYAML } from '../../../utils/require-yaml.js';
 
 const defaults: Partial<Permission> = {
-	role: null,
-	permissions: {},
-	validation: null,
-	presets: null,
-	fields: ['*'],
-	system: true,
+  role: null,
+  permissions: {},
+  validation: null,
+  presets: null,
+  fields: ['*'],
+  system: true,
 };
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -20,5 +20,5 @@ const permissions = requireYAML(path.resolve(__dirname, './app-access-permission
 
 export const schemaPermissions: Permission[] = schemaPermissionsRaw.map((row) => merge({}, defaults, row));
 export const appAccessMinimalPermissions: Permission[] = [...schemaPermissions, ...permissions].map((row) =>
-	merge({}, defaults, row)
+  merge({}, defaults, row)
 );

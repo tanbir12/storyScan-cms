@@ -1,31 +1,31 @@
 <template>
-	<v-menu v-model="menuActive" attached>
-		<template #activator="{ toggle }">
-			<v-input :disabled="disabled">
-				<template #input>
-					<span
-						ref="contentEl"
-						class="content"
-						:contenteditable="!disabled"
-						@keydown="onKeyDown"
-						@input="onInput"
-						@click="onClick"
-					>
-						<span class="text" />
-					</span>
-					<span v-if="placeholder && !modelValue" class="placeholder">{{ placeholder }}</span>
-				</template>
+  <v-menu v-model="menuActive" attached>
+    <template #activator="{ toggle }">
+      <v-input :disabled="disabled">
+        <template #input>
+          <span
+            ref="contentEl"
+            class="content"
+            :contenteditable="!disabled"
+            @keydown="onKeyDown"
+            @input="onInput"
+            @click="onClick"
+          >
+            <span class="text" />
+          </span>
+          <span v-if="placeholder && !modelValue" class="placeholder">{{ placeholder }}</span>
+        </template>
 
-				<template #append>
-					<v-icon name="add_box" outline clickable :disabled="disabled" @click="toggle" />
-				</template>
-			</v-input>
-		</template>
+        <template #append>
+          <v-icon name="add_box" outline clickable :disabled="disabled" @click="toggle" />
+        </template>
+      </v-input>
+    </template>
 
-		<v-list v-if="!disabled" :mandatory="false" @toggle="loadFieldRelations($event.value)">
-			<field-list-item v-for="field in treeList" :key="field.field" :field="field" :depth="depth" @add="addField" />
-		</v-list>
-	</v-menu>
+    <v-list v-if="!disabled" :mandatory="false" @toggle="loadFieldRelations($event.value)">
+      <field-list-item v-for="field in treeList" :key="field.field" :field="field" :depth="depth" @add="addField" />
+    </v-list>
+  </v-menu>
 </template>
 
 <script setup lang="ts">
@@ -38,26 +38,26 @@ import { flattenFieldGroups } from '@/utils/flatten-field-groups';
 import dompurify from 'dompurify';
 
 interface Props {
-	disabled?: boolean;
-	modelValue?: string | null;
-	nullable?: boolean;
-	collection?: string | null;
-	depth?: number;
-	placeholder?: string | null;
-	inject?: {
-		fields: Field[];
-		relations: Relation[];
-	} | null;
+  disabled?: boolean;
+  modelValue?: string | null;
+  nullable?: boolean;
+  collection?: string | null;
+  depth?: number;
+  placeholder?: string | null;
+  inject?: {
+    fields: Field[];
+    relations: Relation[];
+  } | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-	disabled: false,
-	modelValue: null,
-	nullable: true,
-	collection: null,
-	depth: undefined,
-	placeholder: null,
-	inject: null,
+  disabled: false,
+  modelValue: null,
+  nullable: true,
+  collection: null,
+  depth: undefined,
+  placeholder: null,
+  inject: null,
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -72,282 +72,282 @@ const { treeList, loadFieldRelations } = useFieldTree(collection, inject);
 watch(() => props.modelValue, setContent, { immediate: true });
 
 const grouplessTree = computed(() => {
-	return flattenFieldGroups(treeList.value);
+  return flattenFieldGroups(treeList.value);
 });
 
 onMounted(() => {
-	if (contentEl.value) {
-		contentEl.value.addEventListener('selectstart', onSelect);
-		setContent();
-	}
+  if (contentEl.value) {
+    contentEl.value.addEventListener('selectstart', onSelect);
+    setContent();
+  }
 });
 
 onUnmounted(() => {
-	if (contentEl.value) {
-		contentEl.value.removeEventListener('selectstart', onSelect);
-	}
+  if (contentEl.value) {
+    contentEl.value.removeEventListener('selectstart', onSelect);
+  }
 });
 
 function onInput() {
-	if (!contentEl.value) return;
+  if (!contentEl.value) return;
 
-	const valueString = getInputValue();
-	emit('update:modelValue', valueString);
+  const valueString = getInputValue();
+  emit('update:modelValue', valueString);
 }
 
 function onClick(event: MouseEvent) {
-	const target = event.target as HTMLElement;
+  const target = event.target as HTMLElement;
 
-	if (target.tagName.toLowerCase() !== 'button') return;
+  if (target.tagName.toLowerCase() !== 'button') return;
 
-	const field = target.dataset.field;
-	emit('update:modelValue', props.modelValue?.replace(`{{${field}}}`, ''));
+  const field = target.dataset.field;
+  emit('update:modelValue', props.modelValue?.replace(`{{${field}}}`, ''));
 
-	const before = target.previousElementSibling;
-	const after = target.nextElementSibling;
+  const before = target.previousElementSibling;
+  const after = target.nextElementSibling;
 
-	if (!before || !after || !(before instanceof HTMLElement) || !(after instanceof HTMLElement)) return;
+  if (!before || !after || !(before instanceof HTMLElement) || !(after instanceof HTMLElement)) return;
 
-	target.remove();
-	joinElements(before, after);
-	window.getSelection()?.removeAllRanges();
-	onInput();
+  target.remove();
+  joinElements(before, after);
+  window.getSelection()?.removeAllRanges();
+  onInput();
 }
 
 function onKeyDown(event: KeyboardEvent) {
-	if (event.key === 'Enter') {
-		event.preventDefault();
-	}
+  if (event.key === 'Enter') {
+    event.preventDefault();
+  }
 
-	if (event.key === '{' || event.key === '}') {
-		event.preventDefault();
-		menuActive.value = true;
-	}
+  if (event.key === '{' || event.key === '}') {
+    event.preventDefault();
+    menuActive.value = true;
+  }
 
-	if (contentEl.value?.innerHTML === '') {
-		contentEl.value.innerHTML = '<span class="text"></span>';
-	}
+  if (contentEl.value?.innerHTML === '') {
+    contentEl.value.innerHTML = '<span class="text"></span>';
+  }
 }
 
 function onSelect() {
-	if (!contentEl.value) return;
-	const selection = window.getSelection();
-	if (!selection || selection.rangeCount <= 0) return;
-	const range = selection.getRangeAt(0);
-	if (!range) return;
-	const start = range.startContainer;
+  if (!contentEl.value) return;
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount <= 0) return;
+  const range = selection.getRangeAt(0);
+  if (!range) return;
+  const start = range.startContainer;
 
-	if (
-		!(start instanceof HTMLElement && start.classList.contains('text')) &&
-		!start.parentElement?.classList.contains('text')
-	) {
-		selection.removeAllRanges();
-		const range = new Range();
-		let textSpan = null;
+  if (
+    !(start instanceof HTMLElement && start.classList.contains('text')) &&
+    !start.parentElement?.classList.contains('text')
+  ) {
+    selection.removeAllRanges();
+    const range = new Range();
+    let textSpan = null;
 
-		for (let i = 0; i < contentEl.value.childNodes.length || !textSpan; i++) {
-			const child = contentEl.value.children[i];
+    for (let i = 0; i < contentEl.value.childNodes.length || !textSpan; i++) {
+      const child = contentEl.value.children[i];
 
-			if (child.classList.contains('text')) {
-				textSpan = child;
-			}
-		}
+      if (child.classList.contains('text')) {
+        textSpan = child;
+      }
+    }
 
-		if (!textSpan) {
-			textSpan = document.createElement('span');
-			textSpan.classList.add('text');
-			contentEl.value.appendChild(textSpan);
-		}
+    if (!textSpan) {
+      textSpan = document.createElement('span');
+      textSpan.classList.add('text');
+      contentEl.value.appendChild(textSpan);
+    }
 
-		range.setStart(textSpan, 0);
-		selection.addRange(range);
-	}
+    range.setStart(textSpan, 0);
+    selection.addRange(range);
+  }
 }
 
 function addField(field: FieldTree) {
-	if (!contentEl.value) return;
+  if (!contentEl.value) return;
 
-	const button = document.createElement('button');
-	button.dataset.field = field.key;
-	button.setAttribute('contenteditable', 'false');
-	button.innerText = String(field.name);
+  const button = document.createElement('button');
+  button.dataset.field = field.key;
+  button.setAttribute('contenteditable', 'false');
+  button.innerText = String(field.name);
 
-	if (window.getSelection()?.rangeCount == 0) {
-		const range = document.createRange();
-		range.selectNodeContents(contentEl.value.children[0]);
-		window.getSelection()?.addRange(range);
-	}
+  if (window.getSelection()?.rangeCount == 0) {
+    const range = document.createRange();
+    range.selectNodeContents(contentEl.value.children[0]);
+    window.getSelection()?.addRange(range);
+  }
 
-	const range = window.getSelection()?.getRangeAt(0);
-	if (!range) return;
-	range.deleteContents();
+  const range = window.getSelection()?.getRangeAt(0);
+  if (!range) return;
+  range.deleteContents();
 
-	const end = splitElements();
+  const end = splitElements();
 
-	if (end) {
-		contentEl.value.insertBefore(button, end);
-		window.getSelection()?.removeAllRanges();
-	} else {
-		contentEl.value.appendChild(button);
-		const span = document.createElement('span');
-		span.classList.add('text');
-		contentEl.value.appendChild(span);
-	}
+  if (end) {
+    contentEl.value.insertBefore(button, end);
+    window.getSelection()?.removeAllRanges();
+  } else {
+    contentEl.value.appendChild(button);
+    const span = document.createElement('span');
+    span.classList.add('text');
+    contentEl.value.appendChild(span);
+  }
 
-	onInput();
+  onInput();
 }
 
 function findTree(tree: FieldTree[] | undefined, fieldSections: string[]): FieldTree | undefined {
-	if (tree === undefined) return undefined;
+  if (tree === undefined) return undefined;
 
-	const fieldObject = tree.find((f) => f.field === fieldSections[0]);
+  const fieldObject = tree.find((f) => f.field === fieldSections[0]);
 
-	if (fieldObject === undefined) return undefined;
-	if (fieldSections.length === 1) return fieldObject;
-	return findTree(fieldObject.children, fieldSections.slice(1));
+  if (fieldObject === undefined) return undefined;
+  if (fieldSections.length === 1) return fieldObject;
+  return findTree(fieldObject.children, fieldSections.slice(1));
 }
 
 function joinElements(first: HTMLElement, second: HTMLElement) {
-	first.innerText += second.innerText;
-	second.remove();
+  first.innerText += second.innerText;
+  second.remove();
 }
 
 function splitElements() {
-	const range = window.getSelection()?.getRangeAt(0);
-	if (!range) return;
+  const range = window.getSelection()?.getRangeAt(0);
+  if (!range) return;
 
-	const textNode = range.startContainer;
-	if (textNode.nodeType !== Node.TEXT_NODE) return;
-	const start = textNode.parentElement;
-	if (!start || !(start instanceof HTMLSpanElement) || !start.classList.contains('text')) return;
+  const textNode = range.startContainer;
+  if (textNode.nodeType !== Node.TEXT_NODE) return;
+  const start = textNode.parentElement;
+  if (!start || !(start instanceof HTMLSpanElement) || !start.classList.contains('text')) return;
 
-	const startOffset = range.startOffset;
+  const startOffset = range.startOffset;
 
-	const left = start.textContent?.slice(0, startOffset) || '';
-	const right = start.textContent?.slice(startOffset) || '';
+  const left = start.textContent?.slice(0, startOffset) || '';
+  const right = start.textContent?.slice(startOffset) || '';
 
-	start.innerText = left;
+  start.innerText = left;
 
-	const nextSpan = document.createElement('span');
-	nextSpan.classList.add('text');
-	nextSpan.innerText = right;
-	contentEl.value?.insertBefore(nextSpan, start.nextSibling);
-	return nextSpan;
+  const nextSpan = document.createElement('span');
+  nextSpan.classList.add('text');
+  nextSpan.innerText = right;
+  contentEl.value?.insertBefore(nextSpan, start.nextSibling);
+  return nextSpan;
 }
 
 function getInputValue() {
-	if (!contentEl.value) return null;
+  if (!contentEl.value) return null;
 
-	const value = Array.from(contentEl.value.childNodes).reduce((acc, node) => {
-		const el = node as HTMLElement;
-		const tag = el.tagName;
+  const value = Array.from(contentEl.value.childNodes).reduce((acc, node) => {
+    const el = node as HTMLElement;
+    const tag = el.tagName;
 
-		if (tag && tag.toLowerCase() === 'button') return (acc += `{{${el.dataset.field}}}`);
-		else if ('textContent' in el) return (acc += el.textContent);
+    if (tag && tag.toLowerCase() === 'button') return (acc += `{{${el.dataset.field}}}`);
+    else if ('textContent' in el) return (acc += el.textContent);
 
-		return (acc += '');
-	}, '');
+    return (acc += '');
+  }, '');
 
-	if (props.nullable === true && value === '') {
-		return null;
-	}
+  if (props.nullable === true && value === '') {
+    return null;
+  }
 
-	return value;
+  return value;
 }
 
 function setContent() {
-	if (!contentEl.value) return;
+  if (!contentEl.value) return;
 
-	if (props.modelValue === null || props.modelValue === '') {
-		contentEl.value.innerHTML = '<span class="text"></span>';
-		return;
-	}
+  if (props.modelValue === null || props.modelValue === '') {
+    contentEl.value.innerHTML = '<span class="text"></span>';
+    return;
+  }
 
-	if (props.modelValue !== getInputValue()) {
-		const regex = /({{.*?}})/g;
+  if (props.modelValue !== getInputValue()) {
+    const regex = /({{.*?}})/g;
 
-		const newInnerHTML = props.modelValue
-			.split(regex)
-			.map((part) => {
-				if (part.startsWith('{{') === false) {
-					return `<span class="text">${part}</span>`;
-				}
+    const newInnerHTML = props.modelValue
+      .split(regex)
+      .map((part) => {
+        if (part.startsWith('{{') === false) {
+          return `<span class="text">${part}</span>`;
+        }
 
-				const fieldKey = part.replace(/({|})/g, '').trim();
-				const fieldPath = fieldKey.split('.');
+        const fieldKey = part.replace(/({|})/g, '').trim();
+        const fieldPath = fieldKey.split('.');
 
-				for (let i = 0; i < fieldPath.length; i++) {
-					loadFieldRelations(fieldPath.slice(0, i).join('.'));
-				}
+        for (let i = 0; i < fieldPath.length; i++) {
+          loadFieldRelations(fieldPath.slice(0, i).join('.'));
+        }
 
-				const field = findTree(grouplessTree.value, fieldPath);
+        const field = findTree(grouplessTree.value, fieldPath);
 
-				if (!field) return '';
+        if (!field) return '';
 
-				return `<button contenteditable="false" data-field="${fieldKey}" ${props.disabled ? 'disabled' : ''}>${
-					field.name
-				}</button>`;
-			})
-			.join('');
+        return `<button contenteditable="false" data-field="${fieldKey}" ${props.disabled ? 'disabled' : ''}>${
+          field.name
+        }</button>`;
+      })
+      .join('');
 
-		contentEl.value.innerHTML = dompurify.sanitize(newInnerHTML, {
-			ALLOWED_TAGS: ['span', 'button'],
-			ALLOWED_ATTR: ['contenteditable', 'data-field', 'disabled', 'class'],
-		});
-	}
+    contentEl.value.innerHTML = dompurify.sanitize(newInnerHTML, {
+      ALLOWED_TAGS: ['span', 'button'],
+      ALLOWED_ATTR: ['contenteditable', 'data-field', 'disabled', 'class'],
+    });
+  }
 }
 </script>
 
 <style scoped lang="scss">
 .content {
-	display: block;
-	flex-grow: 1;
-	height: 100%;
-	padding: var(--input-padding) 0;
-	overflow: hidden;
-	font-size: 14px;
-	font-family: var(--family-monospace);
-	white-space: nowrap;
+  display: block;
+  flex-grow: 1;
+  height: 100%;
+  padding: var(--input-padding) 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-family: var(--family-monospace);
+  white-space: nowrap;
 
-	:deep(span) {
-		min-width: 1px;
-		min-height: 1em;
-		white-space: pre;
-	}
+  :deep(span) {
+    min-width: 1px;
+    min-height: 1em;
+    white-space: pre;
+  }
 }
 
 :deep(br) {
-	display: none;
+  display: none;
 }
 
 :deep(button) {
-	margin: -1px 4px 0;
-	padding: 2px 4px 0;
-	color: var(--primary);
-	background-color: var(--primary-alt);
-	border-radius: var(--border-radius);
-	transition: var(--fast) var(--transition);
-	transition-property: background-color, color;
-	user-select: none;
+  margin: -1px 4px 0;
+  padding: 2px 4px 0;
+  color: var(--primary);
+  background-color: var(--primary-alt);
+  border-radius: var(--border-radius);
+  transition: var(--fast) var(--transition);
+  transition-property: background-color, color;
+  user-select: none;
 }
 
 :deep(button:not(:disabled):hover) {
-	color: var(--white);
-	background-color: var(--danger);
+  color: var(--white);
+  background-color: var(--danger);
 }
 
 .placeholder {
-	position: absolute;
-	top: 50%;
-	left: 14px;
-	color: var(--foreground-subdued);
-	transform: translateY(-50%);
-	user-select: none;
-	pointer-events: none;
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: var(--foreground-subdued);
+  transform: translateY(-50%);
+  user-select: none;
+  pointer-events: none;
 }
 
 .content > :deep(*) {
-	display: inline-block;
-	white-space: nowrap;
+  display: inline-block;
+  white-space: nowrap;
 }
 </style>

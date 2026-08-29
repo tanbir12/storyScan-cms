@@ -1,7 +1,7 @@
 import { BaseException } from '@wbce-d9/exceptions';
 
 export class UnsupportedMediaTypeException extends BaseException {
-	constructor(message: string, extensions?: Record<string, unknown>) {
-		super(message, 415, 'UNSUPPORTED_MEDIA_TYPE', extensions);
-	}
+  constructor(message: string, extensions?: Record<string, unknown>) {
+    super(message, 415, 'UNSUPPORTED_MEDIA_TYPE', extensions);
+  }
 }

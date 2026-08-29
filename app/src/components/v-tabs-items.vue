@@ -1,22 +1,22 @@
 <template>
-	<v-item-group class="v-tabs-items" :model-value="modelValue" scope="v-tabs-items" @update:model-value="update">
-		<slot />
-	</v-item-group>
+  <v-item-group class="v-tabs-items" :model-value="modelValue" scope="v-tabs-items" @update:model-value="update">
+    <slot />
+  </v-item-group>
 </template>
 
 <script setup lang="ts">
 interface Props {
-	/** What tab should be currently active */
-	modelValue?: (number | string)[];
+  /** What tab should be currently active */
+  modelValue?: (number | string)[];
 }
 
 withDefaults(defineProps<Props>(), {
-	modelValue: undefined,
+  modelValue: undefined,
 });
 
 const emit = defineEmits(['update:modelValue']);
 
 function update(newSelection: readonly (string | number)[]) {
-	emit('update:modelValue', newSelection);
+  emit('update:modelValue', newSelection);
 }
 </script>

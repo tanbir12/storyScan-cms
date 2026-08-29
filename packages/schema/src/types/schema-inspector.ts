@@ -5,32 +5,32 @@ import type { ForeignKey } from './foreign-key.js';
 import type { SchemaOverview } from './overview.js';
 
 export interface SchemaInspector {
-	knex: Knex;
+  knex: Knex;
 
-	overview: () => Promise<SchemaOverview>;
+  overview: () => Promise<SchemaOverview>;
 
-	tables(): Promise<string[]>;
+  tables(): Promise<string[]>;
 
-	tableInfo(): Promise<Table[]>;
-	tableInfo(table: string): Promise<Table>;
+  tableInfo(): Promise<Table[]>;
+  tableInfo(table: string): Promise<Table>;
 
-	hasTable(table: string): Promise<boolean>;
+  hasTable(table: string): Promise<boolean>;
 
-	columns(table?: string): Promise<{ table: string; column: string }[]>;
+  columns(table?: string): Promise<{ table: string; column: string }[]>;
 
-	columnInfo(): Promise<Column[]>;
-	columnInfo(table?: string): Promise<Column[]>;
-	columnInfo(table: string, column: string): Promise<Column>;
+  columnInfo(): Promise<Column[]>;
+  columnInfo(table?: string): Promise<Column[]>;
+  columnInfo(table: string, column: string): Promise<Column>;
 
-	hasColumn(table: string, column: string): Promise<boolean>;
-	primary(table: string): Promise<string | null>;
+  hasColumn(table: string, column: string): Promise<boolean>;
+  primary(table: string): Promise<string | null>;
 
-	foreignKeys(table?: string): Promise<ForeignKey[]>;
+  foreignKeys(table?: string): Promise<ForeignKey[]>;
 
-	// Not in MySQL
-	withSchema?(schema: string): void;
+  // Not in MySQL
+  withSchema?(schema: string): void;
 }
 
 export interface SchemaInspectorConstructor {
-	new (knex: Knex): SchemaInspector;
+  new (knex: Knex): SchemaInspector;
 }

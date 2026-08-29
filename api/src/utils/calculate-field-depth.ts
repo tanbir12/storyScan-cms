@@ -33,47 +33,47 @@ import { isPlainObject, isArray } from 'lodash-es';
  * ```
  */
 export function calculateFieldDepth(obj?: Record<string, any> | null, dotNotationKeys: string[] = []): number {
-	if (!obj) {
-		return 0;
-	}
+  if (!obj) {
+    return 0;
+  }
 
-	let depth = 0;
+  let depth = 0;
 
-	const keys = Object.keys(obj);
+  const keys = Object.keys(obj);
 
-	for (const key of keys) {
-		const nestedValue = obj[key];
+  for (const key of keys) {
+    const nestedValue = obj[key];
 
-		if (dotNotationKeys.includes(key) && nestedValue) {
-			let sortDepth = 0;
+    if (dotNotationKeys.includes(key) && nestedValue) {
+      let sortDepth = 0;
 
-			for (const sortKey of nestedValue) {
-				if (sortKey) {
-					sortDepth = Math.max(sortKey.split('.').length, sortDepth);
-				}
-			}
+      for (const sortKey of nestedValue) {
+        if (sortKey) {
+          sortDepth = Math.max(sortKey.split('.').length, sortDepth);
+        }
+      }
 
-			if (sortDepth > depth) {
-				depth = sortDepth;
-			}
-		} else {
-			if (!isPlainObject(nestedValue) && !isArray(nestedValue)) continue;
+      if (sortDepth > depth) {
+        depth = sortDepth;
+      }
+    } else {
+      if (!isPlainObject(nestedValue) && !isArray(nestedValue)) continue;
 
-			let nestedDepth = 0;
+      let nestedDepth = 0;
 
-			if (Array.isArray(nestedValue)) {
-				nestedDepth = Math.max(...nestedValue.map((val) => calculateFieldDepth(val, dotNotationKeys)));
-			} else {
-				nestedDepth = calculateFieldDepth(nestedValue, dotNotationKeys);
-			}
+      if (Array.isArray(nestedValue)) {
+        nestedDepth = Math.max(...nestedValue.map((val) => calculateFieldDepth(val, dotNotationKeys)));
+      } else {
+        nestedDepth = calculateFieldDepth(nestedValue, dotNotationKeys);
+      }
 
-			if (key.startsWith('_') === false) nestedDepth += 1;
+      if (key.startsWith('_') === false) nestedDepth += 1;
 
-			if (nestedDepth > depth) {
-				depth = nestedDepth;
-			}
-		}
-	}
+      if (nestedDepth > depth) {
+        depth = nestedDepth;
+      }
+    }
+  }
 
-	return depth;
+  return depth;
 }

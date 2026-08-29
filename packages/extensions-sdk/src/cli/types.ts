@@ -5,7 +5,7 @@ export type Language = (typeof EXTENSION_LANGUAGES)[number];
 export type LanguageShort = 'js' | 'ts';
 
 export type Config = {
-	plugins?: Plugin[];
+  plugins?: Plugin[];
 };
 
 export type RollupConfig = { rollupOptions: RollupOptions; rollupOutputOptions: RollupOutputOptions };

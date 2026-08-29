@@ -1,5 +1,5 @@
 export type Migration = {
-	version: string;
-	name: string;
-	timestamp: Date;
+  version: string;
+  name: string;
+  timestamp: Date;
 };

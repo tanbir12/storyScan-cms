@@ -2,15 +2,15 @@ import type { Router } from 'express';
 import type { ApiExtensionContext } from './extensions.js';
 
 export type EndpointExtensionContext = ApiExtensionContext & {
-	emitter: any;
+  emitter: any;
 };
 
 type EndpointConfigFunction = (router: Router, context: EndpointExtensionContext) => void;
 
 type EndpointConfigObject = {
-	id: string;
+  id: string;
 
-	handler: EndpointConfigFunction;
+  handler: EndpointConfigFunction;
 };
 
 export type EndpointConfig = EndpointConfigFunction | EndpointConfigObject;

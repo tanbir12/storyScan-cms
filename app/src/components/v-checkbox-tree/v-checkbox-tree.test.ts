@@ -17,42 +17,42 @@ let router: Router;
 let global: GlobalMountOptions;
 
 beforeEach(async () => {
-	router = generateRouter([
-		{
-			path: '/',
-			component: h('div', 'test'),
-		},
-		{
-			path: '/test',
-			component: h('div', 'empty'),
-		},
-	]);
+  router = generateRouter([
+    {
+      path: '/',
+      component: h('div', 'test'),
+    },
+    {
+      path: '/test',
+      component: h('div', 'empty'),
+    },
+  ]);
 
-	router.push('/');
-	await router.isReady();
+  router.push('/');
+  await router.isReady();
 
-	global = {
-		components: {
-			VCheckboxTreeCheckbox,
-			VListItem,
-			VListItemIcon,
-			VListGroup,
-			VCheckbox,
-			VList,
-		},
-		stubs: ['v-highlight', 'v-icon'],
-		plugins: [router],
-	};
+  global = {
+    components: {
+      VCheckboxTreeCheckbox,
+      VListItem,
+      VListItemIcon,
+      VListGroup,
+      VCheckbox,
+      VList,
+    },
+    stubs: ['v-highlight', 'v-icon'],
+    plugins: [router],
+  };
 });
 
 test('Mount component', () => {
-	expect(VCheckboxTree).toBeTruthy();
+  expect(VCheckboxTree).toBeTruthy();
 
-	const wrapper = mount(VCheckboxTree, {
-		global,
-	});
+  const wrapper = mount(VCheckboxTree, {
+    global,
+  });
 
-	expect(wrapper.html()).toMatchSnapshot();
+  expect(wrapper.html()).toMatchSnapshot();
 });
 
 // test('Choices prop', async () => {

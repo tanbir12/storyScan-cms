@@ -16,42 +16,42 @@ const fchmod = promisify(fs.fchmod);
 const open = promisify(fs.open);
 
 const liquidEngine = new Liquid({
-	extname: '.liquid',
+  extname: '.liquid',
 });
 
 export default async function createEnv(
-	client: keyof typeof drivers,
-	credentials: Credentials,
-	directory: string
+  client: keyof typeof drivers,
+  credentials: Credentials,
+  directory: string
 ): Promise<void> {
-	const { nanoid } = await import('nanoid');
+  const { nanoid } = await import('nanoid');
 
-	const config: Record<string, any> = {
-		security: {
-			KEY: uuid(),
-			SECRET: nanoid(32),
-		},
-		database: {
-			DB_CLIENT: client,
-		},
-	};
+  const config: Record<string, any> = {
+    security: {
+      KEY: uuid(),
+      SECRET: nanoid(32),
+    },
+    database: {
+      DB_CLIENT: client,
+    },
+  };
 
-	for (const [key, value] of Object.entries(credentials)) {
-		config['database'][`DB_${key.toUpperCase()}`] = value;
-	}
+  for (const [key, value] of Object.entries(credentials)) {
+    config['database'][`DB_${key.toUpperCase()}`] = value;
+  }
 
-	const configAsStrings: any = {};
+  const configAsStrings: any = {};
 
-	for (const [key, value] of Object.entries(config)) {
-		configAsStrings[key] = '';
+  for (const [key, value] of Object.entries(config)) {
+    configAsStrings[key] = '';
 
-		for (const [envKey, envValue] of Object.entries(value)) {
-			configAsStrings[key] += `${envKey}="${envValue}"\n`;
-		}
-	}
+    for (const [envKey, envValue] of Object.entries(value)) {
+      configAsStrings[key] += `${envKey}="${envValue}"\n`;
+    }
+  }
 
-	const templateString = await readFile(path.join(__dirname, 'env-stub.liquid'), 'utf8');
-	const text = await liquidEngine.parseAndRender(templateString, configAsStrings);
-	await writeFile(path.join(directory, '.env'), text);
-	await fchmod(await open(path.join(directory, '.env'), 'r+'), 0o640);
+  const templateString = await readFile(path.join(__dirname, 'env-stub.liquid'), 'utf8');
+  const text = await liquidEngine.parseAndRender(templateString, configAsStrings);
+  await writeFile(path.join(directory, '.env'), text);
+  await fchmod(await open(path.join(directory, '.env'), 'r+'), 0o640);
 }

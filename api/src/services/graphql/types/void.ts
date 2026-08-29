@@ -1,19 +1,19 @@
 import { GraphQLScalarType } from 'graphql';
 
 export const GraphQLVoid = new GraphQLScalarType({
-	name: 'Void',
+  name: 'Void',
 
-	description: 'Represents NULL values',
+  description: 'Represents NULL values',
 
-	serialize() {
-		return null;
-	},
+  serialize() {
+    return null;
+  },
 
-	parseValue() {
-		return null;
-	},
+  parseValue() {
+    return null;
+  },
 
-	parseLiteral() {
-		return null;
-	},
+  parseLiteral() {
+    return null;
+  },
 });

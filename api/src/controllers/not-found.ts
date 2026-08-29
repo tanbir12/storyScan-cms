@@ -15,26 +15,26 @@ import { RouteNotFoundException } from '../exceptions/index.js';
  * @param next
  */
 const notFound: RequestHandler = async (req, res, next) => {
-	try {
-		const hooksResult = await emitter.emitFilter(
-			'request.not_found',
-			false,
-			{ request: req, response: res },
-			{
-				database: getDatabase(),
-				schema: req.schema,
-				accountability: req.accountability ?? null,
-			}
-		);
+  try {
+    const hooksResult = await emitter.emitFilter(
+      'request.not_found',
+      false,
+      { request: req, response: res },
+      {
+        database: getDatabase(),
+        schema: req.schema,
+        accountability: req.accountability ?? null,
+      }
+    );
 
-		if (hooksResult) {
-			return next();
-		}
+    if (hooksResult) {
+      return next();
+    }
 
-		next(new RouteNotFoundException(req.path));
-	} catch (err: any) {
-		next(err);
-	}
+    next(new RouteNotFoundException(req.path));
+  } catch (err: any) {
+    next(err);
+  }
 };
 
 export default notFound;

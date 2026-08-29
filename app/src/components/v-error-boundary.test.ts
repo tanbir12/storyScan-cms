@@ -7,55 +7,55 @@ import { defineComponent, h, nextTick } from 'vue';
 import VErrorBoundary from './v-error-boundary.vue';
 
 beforeAll(() => {
-	vi.spyOn(console, 'warn').mockImplementation(() => vi.fn());
+  vi.spyOn(console, 'warn').mockImplementation(() => vi.fn());
 });
 
 afterAll(() => {
-	vi.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 test('Mount component', () => {
-	expect(VErrorBoundary).toBeTruthy();
+  expect(VErrorBoundary).toBeTruthy();
 
-	const wrapper = mount(VErrorBoundary);
+  const wrapper = mount(VErrorBoundary);
 
-	expect(wrapper.html()).toMatchSnapshot();
+  expect(wrapper.html()).toMatchSnapshot();
 });
 
 test('Should show default component when there is no error', async () => {
-	const defaultComponent = defineComponent({ render: () => h('div', 'test') });
-	const fallbackComponent = defineComponent({ render: () => h('div', 'fallback') });
+  const defaultComponent = defineComponent({ render: () => h('div', 'test') });
+  const fallbackComponent = defineComponent({ render: () => h('div', 'fallback') });
 
-	const wrapper = mount(VErrorBoundary, {
-		slots: {
-			default: defaultComponent,
-			fallback: fallbackComponent,
-		},
-	});
+  const wrapper = mount(VErrorBoundary, {
+    slots: {
+      default: defaultComponent,
+      fallback: fallbackComponent,
+    },
+  });
 
-	expect(wrapper.html()).toBe(`<div>test</div>`);
+  expect(wrapper.html()).toBe(`<div>test</div>`);
 });
 
 test('Should show fallback component when there is an error', async () => {
-	const defaultComponent = defineComponent({
-		setup: () => {
-			// intentionally throw error to break this component
-			throw new Error();
-		},
-		render: () => h('div', 'test'),
-	});
+  const defaultComponent = defineComponent({
+    setup: () => {
+      // intentionally throw error to break this component
+      throw new Error();
+    },
+    render: () => h('div', 'test'),
+  });
 
-	const fallbackComponent = defineComponent({ render: () => h('div', 'fallback') });
+  const fallbackComponent = defineComponent({ render: () => h('div', 'fallback') });
 
-	const wrapper = mount(VErrorBoundary, {
-		slots: {
-			default: defaultComponent,
-			fallback: fallbackComponent,
-		},
-	});
+  const wrapper = mount(VErrorBoundary, {
+    slots: {
+      default: defaultComponent,
+      fallback: fallbackComponent,
+    },
+  });
 
-	// wait for dom to update
-	await nextTick();
+  // wait for dom to update
+  await nextTick();
 
-	expect(wrapper.html()).toBe(`<div>fallback</div>`);
+  expect(wrapper.html()).toBe(`<div>fallback</div>`);
 });

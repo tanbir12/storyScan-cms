@@ -4,35 +4,35 @@ import { onBeforeRouteLeave } from 'vue-router';
 const dialogRouteSymbol: InjectionKey<() => void> = Symbol();
 
 export function useDialogRoute(): Ref<boolean> {
-	const isOpen = ref(false);
+  const isOpen = ref(false);
 
-	let resolveGuard: () => void;
+  let resolveGuard: () => void;
 
-	const leaveGuard: Promise<void> = new Promise((resolve) => {
-		resolveGuard = resolve;
-	});
+  const leaveGuard: Promise<void> = new Promise((resolve) => {
+    resolveGuard = resolve;
+  });
 
-	onMounted(() => {
-		isOpen.value = true;
-	});
+  onMounted(() => {
+    isOpen.value = true;
+  });
 
-	onBeforeRouteLeave(() => {
-		isOpen.value = false;
+  onBeforeRouteLeave(() => {
+    isOpen.value = false;
 
-		return leaveGuard;
-	});
+    return leaveGuard;
+  });
 
-	provide(dialogRouteSymbol, leave);
+  provide(dialogRouteSymbol, leave);
 
-	return isOpen;
+  return isOpen;
 
-	function leave() {
-		resolveGuard();
-	}
+  function leave() {
+    resolveGuard();
+  }
 }
 
 export function useDialogRouteLeave(): (() => void) | undefined {
-	const leave = inject(dialogRouteSymbol, undefined);
+  const leave = inject(dialogRouteSymbol, undefined);
 
-	return leave;
+  return leave;
 }

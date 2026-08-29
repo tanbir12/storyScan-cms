@@ -6,34 +6,34 @@ import { GlobalMountOptions } from '@vue/test-utils/dist/types';
 import { Tooltip } from '@/__utils__/tooltip';
 
 const global: GlobalMountOptions = {
-	stubs: ['v-icon', 'v-highlight'],
-	directives: {
-		Tooltip,
-	},
+  stubs: ['v-icon', 'v-highlight'],
+  directives: {
+    Tooltip,
+  },
 };
 
 test('Mount component', () => {
-	expect(VTextOverflow).toBeTruthy();
+  expect(VTextOverflow).toBeTruthy();
 
-	const wrapper = mount(VTextOverflow, {
-		props: {
-			text: 'My text',
-		},
-		global,
-	});
+  const wrapper = mount(VTextOverflow, {
+    props: {
+      text: 'My text',
+    },
+    global,
+  });
 
-	expect(wrapper.html()).toMatchSnapshot();
+  expect(wrapper.html()).toMatchSnapshot();
 });
 
 test('highlight prop', () => {
-	const wrapper = mount(VTextOverflow, {
-		props: {
-			text: 'my Text',
-			highlight: 'text',
-		},
-		global,
-	});
+  const wrapper = mount(VTextOverflow, {
+    props: {
+      text: 'my Text',
+      highlight: 'text',
+    },
+    global,
+  });
 
-	expect(wrapper.getComponent({ name: 'v-highlight' }).attributes().query).toBe('text');
-	expect(wrapper.getComponent({ name: 'v-highlight' }).attributes().text).toBe('my Text');
+  expect(wrapper.getComponent({ name: 'v-highlight' }).attributes().query).toBe('text');
+  expect(wrapper.getComponent({ name: 'v-highlight' }).attributes().text).toBe('my Text');
 });

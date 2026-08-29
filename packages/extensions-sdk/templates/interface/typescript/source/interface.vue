@@ -1,24 +1,24 @@
 <template>
-	<input :value="value" @input="handleChange($event.target.value)" />
+  <input :value="value" @input="handleChange($event.target.value)" />
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 
 export default defineComponent({
-	props: {
-		value: {
-			type: String,
-			default: null,
-		},
-	},
-	emits: ['input'],
-	setup(props, { emit }) {
-		return { handleChange };
+  props: {
+    value: {
+      type: String,
+      default: null,
+    },
+  },
+  emits: ['input'],
+  setup(props, { emit }) {
+    return { handleChange };
 
-		function handleChange(value: string): void {
-			emit('input', value);
-		}
-	},
+    function handleChange(value: string): void {
+      emit('input', value);
+    }
+  },
 });
 </script>

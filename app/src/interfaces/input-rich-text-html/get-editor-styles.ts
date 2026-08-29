@@ -4,11 +4,11 @@ import merriweatherRegular2 from '../../assets/fonts/merriweather-regular.woff2'
 import merriweatherRegular from '../../assets/fonts/merriweather-regular.woff';
 
 function cssVar(name: string) {
-	return getComputedStyle(document.body).getPropertyValue(name);
+  return getComputedStyle(document.body).getPropertyValue(name);
 }
 
 export default function getEditorStyles(font: 'sans-serif' | 'serif' | 'monospace'): string {
-	return `
+  return `
 @font-face {
 	font-family: 'Fira Mono';
 	font-style: normal;

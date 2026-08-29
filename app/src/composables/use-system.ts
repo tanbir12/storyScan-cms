@@ -18,24 +18,24 @@ import { useFlowsStore } from '@/stores/flows';
 import { useExtensions } from '@/extensions';
 
 export function useSystem(): void {
-	provide(STORES_INJECT, {
-		useAppStore,
-		useCollectionsStore,
-		useFieldsStore,
-		useInsightsStore,
-		useLatencyStore,
-		useNotificationsStore,
-		usePermissionsStore,
-		usePresetsStore,
-		useRelationsStore,
-		useRequestsStore,
-		useServerStore,
-		useSettingsStore,
-		useUserStore,
-		useFlowsStore,
-	});
+  provide(STORES_INJECT, {
+    useAppStore,
+    useCollectionsStore,
+    useFieldsStore,
+    useInsightsStore,
+    useLatencyStore,
+    useNotificationsStore,
+    usePermissionsStore,
+    usePresetsStore,
+    useRelationsStore,
+    useRequestsStore,
+    useServerStore,
+    useSettingsStore,
+    useUserStore,
+    useFlowsStore,
+  });
 
-	provide(API_INJECT, api);
+  provide(API_INJECT, api);
 
-	provide(EXTENSIONS_INJECT, useExtensions());
+  provide(EXTENSIONS_INJECT, useExtensions());
 }

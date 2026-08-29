@@ -8,27 +8,27 @@ vi.mock('axios');
 let mockAxiosInstance: AxiosInstance;
 
 beforeEach(() => {
-	mockAxiosInstance = {
-		interceptors: {
-			request: {
-				use: vi.fn(),
-			},
-			response: {
-				use: vi.fn(),
-			},
-		},
-	} as unknown as AxiosInstance;
+  mockAxiosInstance = {
+    interceptors: {
+      request: {
+        use: vi.fn(),
+      },
+      response: {
+        use: vi.fn(),
+      },
+    },
+  } as unknown as AxiosInstance;
 
-	vi.mocked(axios.create).mockReturnValue(mockAxiosInstance);
+  vi.mocked(axios.create).mockReturnValue(mockAxiosInstance);
 });
 
 afterEach(() => {
-	vi.resetAllMocks();
-	_cache.axiosInstance = null;
+  vi.resetAllMocks();
+  _cache.axiosInstance = null;
 });
 
 test('Creates and returns new axios instance if cache is empty', async () => {
-	const instance = await getAxios();
-	expect(axios.create).toHaveBeenCalled();
-	expect(instance).toBe(mockAxiosInstance);
+  const instance = await getAxios();
+  expect(axios.create).toHaveBeenCalled();
+  expect(instance).toBe(mockAxiosInstance);
 });

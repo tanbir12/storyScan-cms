@@ -4,20 +4,20 @@ import { registerLocations } from './register-locations.js';
 import type { StorageManager } from '@wbce-d9/storage';
 
 export const _cache: { storage: any | null } = {
-	storage: null,
+  storage: null,
 };
 
 export const getStorage = async (): Promise<StorageManager> => {
-	if (_cache.storage) return _cache.storage;
+  if (_cache.storage) return _cache.storage;
 
-	const { StorageManager } = await import('@wbce-d9/storage');
+  const { StorageManager } = await import('@wbce-d9/storage');
 
-	validateEnv(['STORAGE_LOCATIONS']);
+  validateEnv(['STORAGE_LOCATIONS']);
 
-	_cache.storage = new StorageManager();
+  _cache.storage = new StorageManager();
 
-	await registerDrivers(_cache.storage);
-	await registerLocations(_cache.storage);
+  await registerDrivers(_cache.storage);
+  await registerLocations(_cache.storage);
 
-	return _cache.storage;
+  return _cache.storage;
 };

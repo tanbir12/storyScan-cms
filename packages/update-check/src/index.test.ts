@@ -11,90 +11,90 @@ vi.mock('undici');
 vi.mock('node:url');
 
 let sample: {
-	name: string;
-	version: string;
-	latest: string;
+  name: string;
+  version: string;
+  latest: string;
 };
 
 let mockResponse: { -readonly [P in keyof Response]: Response[P] };
 let mockResponseJson: { 'dist-tags': { latest: string } };
 
 beforeEach(() => {
-	sample = {
-		name: randWord(),
-		version: randSemver(),
-		latest: randSemver(),
-	};
+  sample = {
+    name: randWord(),
+    version: randSemver(),
+    latest: randSemver(),
+  };
 
-	mockResponseJson = { 'dist-tags': { latest: sample.latest } };
-	mockResponse = { ok: true, json: vi.fn().mockResolvedValue(mockResponseJson) } as unknown as Response;
+  mockResponseJson = { 'dist-tags': { latest: sample.latest } };
+  mockResponse = { ok: true, json: vi.fn().mockResolvedValue(mockResponseJson) } as unknown as Response;
 
-	vi.mocked(fetch).mockResolvedValue(mockResponse);
+  vi.mocked(fetch).mockResolvedValue(mockResponse);
 });
 
 afterEach(() => {
-	vi.resetAllMocks();
+  vi.resetAllMocks();
 });
 
 test('Creates URL for given package name', async () => {
-	await isUpToDate(sample.name, sample.version);
-	expect(URL).toHaveBeenCalledWith(sample.name, 'https://registry.npmjs.org');
+  await isUpToDate(sample.name, sample.version);
+  expect(URL).toHaveBeenCalledWith(sample.name, 'https://registry.npmjs.org');
 });
 
 test('Throws error if response is not ok', async () => {
-	mockResponse.ok = false;
-	mockResponse.status = randNumber({ min: 400, max: 599 });
-	mockResponse.statusText = randSentence();
+  mockResponse.ok = false;
+  mockResponse.status = randNumber({ min: 400, max: 599 });
+  mockResponse.statusText = randSentence();
 
-	try {
-		await isUpToDate(sample.name, sample.version);
-	} catch (err: any) {
-		expect(err).toBeInstanceOf(Error);
+  try {
+    await isUpToDate(sample.name, sample.version);
+  } catch (err: any) {
+    expect(err).toBeInstanceOf(Error);
 
-		expect(err.message).toBe(
-			`Couldn't find latest version for package "${sample.name}": ${mockResponse.status} ${mockResponse.statusText}`
-		);
-	}
+    expect(err.message).toBe(
+      `Couldn't find latest version for package "${sample.name}": ${mockResponse.status} ${mockResponse.statusText}`
+    );
+  }
 });
 
 test('Extracts latest version from package information', async () => {
-	await isUpToDate(sample.name, sample.version);
-	expect(mockResponse.json).toHaveBeenCalledOnce();
+  await isUpToDate(sample.name, sample.version);
+  expect(mockResponse.json).toHaveBeenCalledOnce();
 });
 
 test('Throws error if latest version does not exist in json response', async () => {
-	mockResponseJson['dist-tags'] = {} as unknown as (typeof mockResponseJson)['dist-tags'];
+  mockResponseJson['dist-tags'] = {} as unknown as (typeof mockResponseJson)['dist-tags'];
 
-	try {
-		await isUpToDate(sample.name, sample.version);
-	} catch (err: any) {
-		expect(err).toBeInstanceOf(Error);
-		expect(err.message).toBe(`Couldn't find latest version for package "${sample.name}"`);
-	}
+  try {
+    await isUpToDate(sample.name, sample.version);
+  } catch (err: any) {
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toBe(`Couldn't find latest version for package "${sample.name}"`);
+  }
 });
 
 test('Uses semver.gte to check if passed version is bigger than latest', async () => {
-	sample.latest = '9.23.4';
-	sample.version = '10.0.0';
-	mockResponseJson['dist-tags'].latest = sample.latest;
+  sample.latest = '9.23.4';
+  sample.version = '10.0.0';
+  mockResponseJson['dist-tags'].latest = sample.latest;
 
-	await isUpToDate(sample.name, sample.version);
+  await isUpToDate(sample.name, sample.version);
 
-	expect(gte).toHaveBeenCalledWith(sample.version, sample.latest);
+  expect(gte).toHaveBeenCalledWith(sample.version, sample.latest);
 });
 
 test('Returns latest version if gte is false', async () => {
-	vi.mocked(gte).mockReturnValue(false);
+  vi.mocked(gte).mockReturnValue(false);
 
-	const result = await isUpToDate(sample.name, sample.version);
+  const result = await isUpToDate(sample.name, sample.version);
 
-	expect(result).toBe(sample.latest);
+  expect(result).toBe(sample.latest);
 });
 
 test('Returns null if gte is true', async () => {
-	vi.mocked(gte).mockReturnValue(true);
+  vi.mocked(gte).mockReturnValue(true);
 
-	const result = await isUpToDate(sample.name, sample.version);
+  const result = await isUpToDate(sample.name, sample.version);
 
-	expect(result).toBeNull();
+  expect(result).toBeNull();
 });

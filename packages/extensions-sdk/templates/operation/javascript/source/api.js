@@ -1,6 +1,6 @@
 export default {
-	id: 'custom',
-	handler: ({ text }) => {
-		console.log(text);
-	},
+  id: 'custom',
+  handler: ({ text }) => {
+    console.log(text);
+  },
 };

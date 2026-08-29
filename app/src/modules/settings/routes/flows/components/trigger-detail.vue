@@ -1,31 +1,31 @@
 <template>
-	<v-drawer
-		:model-value="open"
-		:title="t('change_trigger')"
-		:subtitle="t('trigger_options')"
-		icon="offline_bolt"
-		persistent
-		@cancel="$emit('update:open', false)"
-	>
-		<template #actions>
-			<v-button v-tooltip.bottom="t('done')" icon rounded :disabled="!currentTrigger" @click="saveTrigger">
-				<v-icon name="check" />
-			</v-button>
-		</template>
+  <v-drawer
+    :model-value="open"
+    :title="t('change_trigger')"
+    :subtitle="t('trigger_options')"
+    icon="offline_bolt"
+    persistent
+    @cancel="$emit('update:open', false)"
+  >
+    <template #actions>
+      <v-button v-tooltip.bottom="t('done')" icon rounded :disabled="!currentTrigger" @click="saveTrigger">
+        <v-icon name="check" />
+      </v-button>
+    </template>
 
-		<div class="content">
-			<v-fancy-select v-model="flowEdits.trigger" class="select" :items="triggers" item-text="name" item-value="id" />
+    <div class="content">
+      <v-fancy-select v-model="flowEdits.trigger" class="select" :items="triggers" item-text="name" item-value="id" />
 
-			<v-form
-				v-if="flowEdits.trigger"
-				v-model="flowEdits.options"
-				class="extension-options"
-				:fields="currentTriggerOptionFields"
-				:initial-values="flow?.options"
-				primary-key="+"
-			/>
-		</div>
-	</v-drawer>
+      <v-form
+        v-if="flowEdits.trigger"
+        v-model="flowEdits.options"
+        class="extension-options"
+        :fields="currentTriggerOptionFields"
+        :initial-values="flow?.options"
+        primary-key="+"
+      />
+    </div>
+  </v-drawer>
 </template>
 
 <script setup lang="ts">
@@ -37,32 +37,32 @@ import { getTriggers } from '../triggers';
 const { t } = useI18n();
 
 const props = defineProps<{
-	open: boolean;
-	flow?: FlowRaw;
-	preview?: boolean;
+  open: boolean;
+  flow?: FlowRaw;
+  preview?: boolean;
 }>();
 
 const emit = defineEmits(['update:open', 'update:flow', 'first-save']);
 
 const flowEdits = ref<{
-	trigger?: TriggerType;
-	options: Record<string, any>;
+  trigger?: TriggerType;
+  options: Record<string, any>;
 }>({
-	trigger: props.flow?.trigger ?? undefined,
-	options: props.flow?.options ?? {
-		name: '',
-	},
+  trigger: props.flow?.trigger ?? undefined,
+  options: props.flow?.options ?? {
+    name: '',
+  },
 });
 
 function saveTrigger() {
-	if (!currentTrigger.value) return;
+  if (!currentTrigger.value) return;
 
-	emit('update:flow', {
-		...(props.flow ?? {}),
-		...flowEdits.value,
-	});
+  emit('update:flow', {
+    ...(props.flow ?? {}),
+    ...flowEdits.value,
+  });
 
-	emit('update:open', false);
+  emit('update:open', false);
 }
 
 const { triggers } = getTriggers();
@@ -70,13 +70,13 @@ const { triggers } = getTriggers();
 const currentTrigger = computed(() => triggers.find((trigger) => trigger.id === flowEdits.value.trigger));
 
 const currentTriggerOptionFields = computed(() => {
-	if (!currentTrigger.value) return [];
+  if (!currentTrigger.value) return [];
 
-	if (typeof currentTrigger.value.options === 'function') {
-		return currentTrigger.value.options(flowEdits.value.options);
-	}
+  if (typeof currentTrigger.value.options === 'function') {
+    return currentTrigger.value.options(flowEdits.value.options);
+  }
 
-	return currentTrigger.value.options;
+  return currentTrigger.value.options;
 });
 </script>
 
@@ -84,38 +84,38 @@ const currentTriggerOptionFields = computed(() => {
 @import '@/styles/mixins/form-grid';
 
 .content {
-	padding: var(--content-padding);
-	padding-top: 0;
-	padding-bottom: var(--content-padding-bottom);
+  padding: var(--content-padding);
+  padding-top: 0;
+  padding-bottom: var(--content-padding-bottom);
 
-	.grid {
-		@include form-grid;
-	}
+  .grid {
+    @include form-grid;
+  }
 }
 
 .v-divider {
-	margin: 52px 0;
+  margin: 52px 0;
 }
 .type-label {
-	margin-bottom: 8px;
+  margin-bottom: 8px;
 }
 
 .type-title,
 .select {
-	margin-bottom: 32px;
+  margin-bottom: 32px;
 }
 
 .not-found {
-	.spacer {
-		flex-grow: 1;
-	}
+  .spacer {
+    flex-grow: 1;
+  }
 
-	button {
-		text-decoration: underline;
-	}
+  button {
+    text-decoration: underline;
+  }
 }
 
 .v-notice {
-	margin-bottom: 36px;
+  margin-bottom: 36px;
 }
 </style>

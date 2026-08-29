@@ -4,27 +4,27 @@ import { mount } from '@vue/test-utils';
 import VDivider from './v-divider.vue';
 
 test('Mount component', () => {
-	expect(VDivider).toBeTruthy();
+  expect(VDivider).toBeTruthy();
 
-	const wrapper = mount(VDivider, {
-		slots: {
-			default: 'Default slot',
-		},
-	});
+  const wrapper = mount(VDivider, {
+    slots: {
+      default: 'Default slot',
+    },
+  });
 
-	expect(wrapper.html()).toMatchSnapshot();
+  expect(wrapper.html()).toMatchSnapshot();
 });
 
 test('style props', async () => {
-	const props = ['vertical', 'inlineTitle', 'large'];
+  const props = ['vertical', 'inlineTitle', 'large'];
 
-	for (const prop of props) {
-		const wrapper = mount(VDivider, {
-			props: {
-				[prop]: true,
-			},
-		});
+  for (const prop of props) {
+    const wrapper = mount(VDivider, {
+      props: {
+        [prop]: true,
+      },
+    });
 
-		expect(wrapper.classes()).toContain(prop);
-	}
+    expect(wrapper.classes()).toContain(prop);
+  }
 });

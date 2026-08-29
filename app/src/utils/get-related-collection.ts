@@ -3,9 +3,9 @@ import { Relation } from '@wbce-d9/types';
 import { getLocalTypeForField } from './get-local-type';
 
 export interface RelatedCollectionData {
-	relatedCollection: string;
-	junctionCollection?: string;
-	path?: string[];
+  relatedCollection: string;
+  junctionCollection?: string;
+  path?: string[];
 }
 
 /**
@@ -17,27 +17,27 @@ export interface RelatedCollectionData {
  * @returns Related collection name(s) or null if no related collection exists in the relationsStore
  */
 export function getRelatedCollection(collection: string, field: string): RelatedCollectionData | null {
-	const relationsStore = useRelationsStore();
+  const relationsStore = useRelationsStore();
 
-	const relations: Relation[] = relationsStore.getRelationsForField(collection, field);
+  const relations: Relation[] = relationsStore.getRelationsForField(collection, field);
 
-	if (relations.length === 0) return null;
+  if (relations.length === 0) return null;
 
-	const localType = getLocalTypeForField(collection, field);
+  const localType = getLocalTypeForField(collection, field);
 
-	const o2mTypes = ['o2m', 'm2m', 'm2a', 'translations', 'files'];
+  const o2mTypes = ['o2m', 'm2m', 'm2a', 'translations', 'files'];
 
-	if (localType && o2mTypes.includes(localType)) {
-		if (localType == 'm2m' && relations.length > 1) {
-			return {
-				relatedCollection: relations[1].related_collection!,
-				junctionCollection: relations[0].collection,
-				path: [relations[1].field],
-			};
-		}
+  if (localType && o2mTypes.includes(localType)) {
+    if (localType == 'm2m' && relations.length > 1) {
+      return {
+        relatedCollection: relations[1].related_collection!,
+        junctionCollection: relations[0].collection,
+        path: [relations[1].field],
+      };
+    }
 
-		return { relatedCollection: relations[0].collection };
-	}
+    return { relatedCollection: relations[0].collection };
+  }
 
-	return { relatedCollection: relations[0].related_collection! };
+  return { relatedCollection: relations[0].related_collection! };
 }

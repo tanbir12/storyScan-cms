@@ -1,15 +1,15 @@
 <template>
-	<form @submit.prevent="onSubmit">
-		<v-input v-model="email" autofocus autocomplete="username" type="email" :placeholder="t('email')" />
-		<v-notice v-if="done" type="success">{{ t('password_reset_sent') }}</v-notice>
-		<v-notice v-if="error" type="danger">
-			{{ errorFormatted }}
-		</v-notice>
-		<div class="buttons">
-			<v-button type="submit" :loading="sending" large>{{ t('reset') }}</v-button>
-			<router-link :to="signInLink" class="sign-in">{{ t('sign_in') }}</router-link>
-		</div>
-	</form>
+  <form @submit.prevent="onSubmit">
+    <v-input v-model="email" autofocus autocomplete="username" type="email" :placeholder="t('email')" />
+    <v-notice v-if="done" type="success">{{ t('password_reset_sent') }}</v-notice>
+    <v-notice v-if="error" type="danger">
+      {{ errorFormatted }}
+    </v-notice>
+    <div class="buttons">
+      <v-button type="submit" :loading="sending" large>{{ t('reset') }}</v-button>
+      <router-link :to="signInLink" class="sign-in">{{ t('sign_in') }}</router-link>
+    </div>
+  </form>
 </template>
 
 <script lang="ts">
@@ -20,65 +20,65 @@ import { translateAPIError } from '@/lang';
 import { RequestError } from '@/api';
 
 export default defineComponent({
-	setup() {
-		const { t } = useI18n();
+  setup() {
+    const { t } = useI18n();
 
-		const email = ref(null);
+    const email = ref(null);
 
-		const sending = ref(false);
-		const error = ref<RequestError | null>(null);
-		const done = ref(false);
+    const sending = ref(false);
+    const error = ref<RequestError | null>(null);
+    const done = ref(false);
 
-		const errorFormatted = computed(() => {
-			if (error.value) {
-				return translateAPIError(error.value);
-			}
+    const errorFormatted = computed(() => {
+      if (error.value) {
+        return translateAPIError(error.value);
+      }
 
-			return null;
-		});
+      return null;
+    });
 
-		const signInLink = computed(() => `/login`);
+    const signInLink = computed(() => `/login`);
 
-		return { t, sending, error, done, email, onSubmit, signInLink, errorFormatted };
+    return { t, sending, error, done, email, onSubmit, signInLink, errorFormatted };
 
-		async function onSubmit() {
-			sending.value = true;
-			error.value = null;
+    async function onSubmit() {
+      sending.value = true;
+      error.value = null;
 
-			try {
-				await api.post(`/auth/password/request`, {
-					email: email.value,
-				});
+      try {
+        await api.post(`/auth/password/request`, {
+          email: email.value,
+        });
 
-				done.value = true;
-			} catch (err: any) {
-				error.value = err;
-			} finally {
-				sending.value = false;
-			}
-		}
-	},
+        done.value = true;
+      } catch (err: any) {
+        error.value = err;
+      } finally {
+        sending.value = false;
+      }
+    }
+  },
 });
 </script>
 
 <style lang="scss" scoped>
 .buttons {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .v-input,
 .v-notice {
-	margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .sign-in {
-	color: var(--foreground-subdued);
-	transition: color var(--fast) var(--transition);
+  color: var(--foreground-subdued);
+  transition: color var(--fast) var(--transition);
 
-	&:hover {
-		color: var(--foreground-normal);
-	}
+  &:hover {
+    color: var(--foreground-normal);
+  }
 }
 </style>

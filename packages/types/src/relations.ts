@@ -1,27 +1,27 @@
 import type { ForeignKey } from '@wbce-d9/schema';
 
 export type RelationMeta = {
-	id: number;
+  id: number;
 
-	many_collection: string;
-	many_field: string;
+  many_collection: string;
+  many_field: string;
 
-	one_collection: string | null;
-	one_field: string | null;
-	one_collection_field: string | null;
-	one_allowed_collections: string[] | null;
-	one_deselect_action: 'nullify' | 'delete';
+  one_collection: string | null;
+  one_field: string | null;
+  one_collection_field: string | null;
+  one_allowed_collections: string[] | null;
+  one_deselect_action: 'nullify' | 'delete';
 
-	junction_field: string | null;
-	sort_field: string | null;
+  junction_field: string | null;
+  sort_field: string | null;
 
-	system?: boolean;
+  system?: boolean;
 };
 
 export type Relation = {
-	collection: string;
-	field: string;
-	related_collection: string | null;
-	schema: ForeignKey | null;
-	meta: RelationMeta | null;
+  collection: string;
+  field: string;
+  related_collection: string | null;
+  schema: ForeignKey | null;
+  meta: RelationMeta | null;
 };

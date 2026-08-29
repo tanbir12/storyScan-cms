@@ -3,12 +3,12 @@ import type { Permission } from './permissions.js';
 import type { User } from './users.js';
 
 export interface ModuleConfig {
-	id: string;
-	name: string;
-	icon: string;
-	color?: string;
+  id: string;
+  name: string;
+  icon: string;
+  color?: string;
 
-	routes: RouteRecordRaw[];
-	hidden?: boolean;
-	preRegisterCheck?: (user: User, permissions: Permission[]) => Promise<boolean> | boolean;
+  routes: RouteRecordRaw[];
+  hidden?: boolean;
+  preRegisterCheck?: (user: User, permissions: Permission[]) => Promise<boolean> | boolean;
 }

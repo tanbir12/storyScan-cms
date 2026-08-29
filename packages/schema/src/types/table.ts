@@ -1,20 +1,20 @@
 export interface Table {
-	name: string;
+  name: string;
 
-	// Not supported in SQLite + comment in mssql
-	comment?: string | null;
-	schema?: string;
+  // Not supported in SQLite + comment in mssql
+  comment?: string | null;
+  schema?: string;
 
-	// MySQL Only
-	collation?: string;
-	engine?: string;
+  // MySQL Only
+  collation?: string;
+  engine?: string;
 
-	// Postgres Only
-	owner?: string;
+  // Postgres Only
+  owner?: string;
 
-	// SQLite Only
-	sql?: string;
+  // SQLite Only
+  sql?: string;
 
-	//MSSQL only
-	catalog?: string;
+  //MSSQL only
+  catalog?: string;
 }

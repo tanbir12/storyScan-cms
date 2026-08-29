@@ -1,29 +1,29 @@
 <template>
-	<div class="field">
-		<div class="type-label">{{ t('layouts.tabular.spacing') }}</div>
-		<v-select
-			v-model="tableSpacingWritable"
-			:items="[
-				{
-					text: t('layouts.tabular.compact'),
-					value: 'compact',
-				},
-				{
-					text: t('layouts.tabular.cozy'),
-					value: 'cozy',
-				},
-				{
-					text: t('layouts.tabular.comfortable'),
-					value: 'comfortable',
-				},
-			]"
-		/>
-	</div>
+  <div class="field">
+    <div class="type-label">{{ t('layouts.tabular.spacing') }}</div>
+    <v-select
+      v-model="tableSpacingWritable"
+      :items="[
+        {
+          text: t('layouts.tabular.compact'),
+          value: 'compact',
+        },
+        {
+          text: t('layouts.tabular.cozy'),
+          value: 'cozy',
+        },
+        {
+          text: t('layouts.tabular.comfortable'),
+          value: 'comfortable',
+        },
+      ]"
+    />
+  </div>
 </template>
 
 <script lang="ts">
 export default {
-	inheritAttrs: false,
+  inheritAttrs: false,
 };
 </script>
 
@@ -33,9 +33,9 @@ import { useSync } from '@wbce-d9/composables';
 import { Field } from '@wbce-d9/types';
 
 interface Props {
-	fields: string[];
-	activeFields: Field[];
-	tableSpacing: 'compact' | 'cozy' | 'comfortable';
+  fields: string[];
+  activeFields: Field[];
+  tableSpacing: 'compact' | 'cozy' | 'comfortable';
 }
 
 const props = defineProps<Props>();
@@ -49,20 +49,20 @@ const tableSpacingWritable = useSync(props, 'tableSpacing', emit);
 
 <style lang="scss" scoped>
 .v-checkbox {
-	width: 100%;
+  width: 100%;
 
-	.spacer {
-		flex-grow: 1;
-	}
+  .spacer {
+    flex-grow: 1;
+  }
 }
 
 .drag-handle {
-	--v-icon-color: var(--foreground-subdued);
+  --v-icon-color: var(--foreground-subdued);
 
-	cursor: ns-resize;
+  cursor: ns-resize;
 
-	&:hover {
-		--v-icon-color: var(--foreground-normal);
-	}
+  &:hover {
+    --v-icon-color: var(--foreground-normal);
+  }
 }
 </style>

@@ -11,9 +11,9 @@ import type { Collection } from '../types/index.js';
  */
 
 export function sanitizeCollection(collection: Collection | undefined) {
-	if (!collection) return collection;
+  if (!collection) return collection;
 
-	return pick(collection, ['collection', 'fields', 'meta', 'schema.name']);
+  return pick(collection, ['collection', 'fields', 'meta', 'schema.name']);
 }
 
 /**
@@ -24,52 +24,52 @@ export function sanitizeCollection(collection: Collection | undefined) {
  * @returns sanitized field
  */
 export function sanitizeField(field: Field | undefined, sanitizeAllSchema = false) {
-	if (!field) return field;
+  if (!field) return field;
 
-	const defaultPaths = ['collection', 'field', 'type', 'meta', 'name', 'children'];
+  const defaultPaths = ['collection', 'field', 'type', 'meta', 'name', 'children'];
 
-	const pickedPaths = sanitizeAllSchema
-		? defaultPaths
-		: [
-				...defaultPaths,
-				'schema.name',
-				'schema.table',
-				'schema.data_type',
-				'schema.default_value',
-				'schema.max_length',
-				'schema.numeric_precision',
-				'schema.numeric_scale',
-				'schema.is_nullable',
-				'schema.is_unique',
-				'schema.is_primary_key',
-				'schema.is_generated',
-				'schema.generation_expression',
-				'schema.has_auto_increment',
-				'schema.foreign_key_table',
-				'schema.foreign_key_column',
-		  ];
+  const pickedPaths = sanitizeAllSchema
+    ? defaultPaths
+    : [
+        ...defaultPaths,
+        'schema.name',
+        'schema.table',
+        'schema.data_type',
+        'schema.default_value',
+        'schema.max_length',
+        'schema.numeric_precision',
+        'schema.numeric_scale',
+        'schema.is_nullable',
+        'schema.is_unique',
+        'schema.is_primary_key',
+        'schema.is_generated',
+        'schema.generation_expression',
+        'schema.has_auto_increment',
+        'schema.foreign_key_table',
+        'schema.foreign_key_column',
+      ];
 
-	return pick(field, pickedPaths);
+  return pick(field, pickedPaths);
 }
 
 export function sanitizeColumn(column: Column) {
-	return pick(column, [
-		'name',
-		'table',
-		'data_type',
-		'default_value',
-		'max_length',
-		'numeric_precision',
-		'numeric_scale',
-		'is_nullable',
-		'is_unique',
-		'is_primary_key',
-		'is_generated',
-		'generation_expression',
-		'has_auto_increment',
-		'foreign_key_table',
-		'foreign_key_column',
-	]);
+  return pick(column, [
+    'name',
+    'table',
+    'data_type',
+    'default_value',
+    'max_length',
+    'numeric_precision',
+    'numeric_scale',
+    'is_nullable',
+    'is_unique',
+    'is_primary_key',
+    'is_generated',
+    'generation_expression',
+    'has_auto_increment',
+    'foreign_key_table',
+    'foreign_key_column',
+  ]);
 }
 
 /**
@@ -79,19 +79,19 @@ export function sanitizeColumn(column: Column) {
  * @returns sanitized relation
  */
 export function sanitizeRelation(relation: Relation | undefined) {
-	if (!relation) return relation;
+  if (!relation) return relation;
 
-	return pick(relation, [
-		'collection',
-		'field',
-		'related_collection',
-		'meta',
-		'schema.table',
-		'schema.column',
-		'schema.foreign_key_table',
-		'schema.foreign_key_column',
-		'schema.constraint_name',
-		'schema.on_update',
-		'schema.on_delete',
-	]);
+  return pick(relation, [
+    'collection',
+    'field',
+    'related_collection',
+    'meta',
+    'schema.table',
+    'schema.column',
+    'schema.foreign_key_table',
+    'schema.foreign_key_column',
+    'schema.constraint_name',
+    'schema.on_update',
+    'schema.on_delete',
+  ]);
 }

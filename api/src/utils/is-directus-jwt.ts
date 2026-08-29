@@ -5,11 +5,11 @@ import jwt from 'jsonwebtoken';
  * and whether it is issued by Directus.
  */
 export default function isDirectusJWT(string: string): boolean {
-	try {
-		const payload = jwt.decode(string, { json: true });
-		if (payload?.iss !== 'directus') return false;
-		return true;
-	} catch {
-		return false;
-	}
+  try {
+    const payload = jwt.decode(string, { json: true });
+    if (payload?.iss !== 'directus') return false;
+    return true;
+  } catch {
+    return false;
+  }
 }

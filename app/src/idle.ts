@@ -15,52 +15,52 @@ export const idleTracker = mitt();
 const throttledOnIdleEvents = throttle(onIdleEvents, 500);
 
 export function startIdleTracking(): void {
-	document.addEventListener('visibilitychange', onVisibilityChange);
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
-	for (const event of events) {
-		document.addEventListener(event, throttledOnIdleEvents);
-	}
+  for (const event of events) {
+    document.addEventListener(event, throttledOnIdleEvents);
+  }
 
-	resetTimeout();
+  resetTimeout();
 }
 
 export function stopIdleTracking(): void {
-	document.removeEventListener('visibilitychange', onVisibilityChange);
+  document.removeEventListener('visibilitychange', onVisibilityChange);
 
-	for (const event of events) {
-		document.removeEventListener(event, throttledOnIdleEvents);
-	}
+  for (const event of events) {
+    document.removeEventListener(event, throttledOnIdleEvents);
+  }
 }
 
 function onIdleEvents() {
-	if (idle === true) {
-		idle = false;
-		idleTracker.emit('active');
-	}
+  if (idle === true) {
+    idle = false;
+    idleTracker.emit('active');
+  }
 
-	resetTimeout();
+  resetTimeout();
 }
 
 function onVisibilityChange() {
-	if (document.visibilityState === 'hidden' && visible === true) {
-		visible = false;
-		idleTracker.emit('hide');
-	}
+  if (document.visibilityState === 'hidden' && visible === true) {
+    visible = false;
+    idleTracker.emit('hide');
+  }
 
-	if (document.visibilityState === 'visible' && visible === false) {
-		visible = true;
-		idleTracker.emit('show');
-	}
+  if (document.visibilityState === 'visible' && visible === false) {
+    visible = true;
+    idleTracker.emit('show');
+  }
 }
 
 function resetTimeout() {
-	if (timeout) {
-		window.clearTimeout(timeout);
-		timeout = null;
-	}
+  if (timeout) {
+    window.clearTimeout(timeout);
+    timeout = null;
+  }
 
-	timeout = window.setTimeout(() => {
-		idle = true;
-		idleTracker.emit('idle');
-	}, time);
+  timeout = window.setTimeout(() => {
+    idle = true;
+    idleTracker.emit('idle');
+  }, time);
 }

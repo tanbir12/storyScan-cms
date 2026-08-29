@@ -6,28 +6,28 @@ import type { Column } from '../types/column.js';
 import { stripQuotes } from '../utils/strip-quotes.js';
 
 type RawColumn = {
-	name: string;
-	table: string;
-	schema: string;
-	data_type: string;
-	is_nullable: boolean;
-	generation_expression: null | string;
-	default_value: null | string;
-	is_generated: boolean;
-	max_length: null | number;
-	comment: null | string;
-	numeric_precision: null | number;
-	numeric_scale: null | number;
+  name: string;
+  table: string;
+  schema: string;
+  data_type: string;
+  is_nullable: boolean;
+  generation_expression: null | string;
+  default_value: null | string;
+  is_generated: boolean;
+  max_length: null | number;
+  comment: null | string;
+  numeric_precision: null | number;
+  numeric_scale: null | number;
 };
 
 type Constraint = {
-	type: 'f' | 'p' | 'u';
-	table: string;
-	column: string;
-	foreign_key_schema: null | string;
-	foreign_key_table: null | string;
-	foreign_key_column: null | string;
-	has_auto_increment: null | boolean;
+  type: 'f' | 'p' | 'u';
+  table: string;
+  column: string;
+  foreign_key_schema: null | string;
+  foreign_key_table: null | string;
+  foreign_key_column: null | string;
+  has_auto_increment: null | boolean;
 };
 
 /**
@@ -35,77 +35,77 @@ type Constraint = {
  * Eg `'example'::character varying` => `example`
  */
 export function parseDefaultValue(value: string | null) {
-	if (value === null) return null;
-	if (value.startsWith('nextval(')) return value;
+  if (value === null) return null;
+  if (value.startsWith('nextval(')) return value;
 
-	value = value.split('::')[0] ?? null;
+  value = value.split('::')[0] ?? null;
 
-	if (value?.trim().toLowerCase() === 'null') return null;
+  if (value?.trim().toLowerCase() === 'null') return null;
 
-	return stripQuotes(value);
+  return stripQuotes(value);
 }
 
 export default class Postgres implements SchemaInspector {
-	knex: Knex;
-	schema: string;
-	explodedSchema: string[];
+  knex: Knex;
+  schema: string;
+  explodedSchema: string[];
 
-	constructor(knex: Knex) {
-		this.knex = knex;
-		const config = knex.client.config;
+  constructor(knex: Knex) {
+    this.knex = knex;
+    const config = knex.client.config;
 
-		if (!config.searchPath) {
-			this.schema = 'public';
-			this.explodedSchema = [this.schema];
-		} else if (typeof config.searchPath === 'string') {
-			this.schema = config.searchPath;
-			this.explodedSchema = [config.searchPath];
-		} else {
-			this.schema = config.searchPath[0];
-			this.explodedSchema = config.searchPath;
-		}
-	}
+    if (!config.searchPath) {
+      this.schema = 'public';
+      this.explodedSchema = [this.schema];
+    } else if (typeof config.searchPath === 'string') {
+      this.schema = config.searchPath;
+      this.explodedSchema = [config.searchPath];
+    } else {
+      this.schema = config.searchPath[0];
+      this.explodedSchema = config.searchPath;
+    }
+  }
 
-	// Postgres specific
-	// ===============================================================================================
+  // Postgres specific
+  // ===============================================================================================
 
-	/**
-	 * Set the schema to be used in other methods
-	 */
-	withSchema(schema: string) {
-		this.schema = schema;
-		this.explodedSchema = [this.schema];
-		return this;
-	}
+  /**
+   * Set the schema to be used in other methods
+   */
+  withSchema(schema: string) {
+    this.schema = schema;
+    this.explodedSchema = [this.schema];
+    return this;
+  }
 
-	// Overview
-	// ===============================================================================================
+  // Overview
+  // ===============================================================================================
 
-	async overview(): Promise<SchemaOverview> {
-		type RawColumn = {
-			table_name: string;
-			column_name: string;
-			default_value: string | null;
-			data_type: string;
-			max_length: number | null;
-			is_identity: boolean;
-			is_nullable: boolean;
-			is_generated: boolean;
-		};
+  async overview(): Promise<SchemaOverview> {
+    type RawColumn = {
+      table_name: string;
+      column_name: string;
+      default_value: string | null;
+      data_type: string;
+      max_length: number | null;
+      is_identity: boolean;
+      is_nullable: boolean;
+      is_generated: boolean;
+    };
 
-		type RawGeometryColumn = {
-			table_name: string;
-			column_name: string;
-			data_type: string;
-		};
+    type RawGeometryColumn = {
+      table_name: string;
+      column_name: string;
+      data_type: string;
+    };
 
-		const bindings = this.explodedSchema.map(() => '?').join(',');
+    const bindings = this.explodedSchema.map(() => '?').join(',');
 
-		const [columnsResult, primaryKeysResult] = await Promise.all([
-			// Only select columns from BASE TABLEs to exclude views (Postgres views
-			// cannot have primary keys so they cannot be used)
-			this.knex.raw(
-				`
+    const [columnsResult, primaryKeysResult] = await Promise.all([
+      // Only select columns from BASE TABLEs to exclude views (Postgres views
+      // cannot have primary keys so they cannot be used)
+      this.knex.raw(
+        `
         SELECT c.table_name
           , c.column_name
           , c.column_default as default_value
@@ -122,11 +122,11 @@ export default class Postgres implements SchemaInspector {
           t.table_type = 'BASE TABLE'
           AND c.table_schema IN (${bindings});
       `,
-				this.explodedSchema
-			),
+        this.explodedSchema
+      ),
 
-			this.knex.raw(
-				`
+      this.knex.raw(
+        `
         SELECT relname as table_name
           , pg_attribute.attname as column_name
         FROM pg_index
@@ -143,23 +143,23 @@ export default class Postgres implements SchemaInspector {
           AND indnatts = 1
 			 AND relkind != 'S'
       `,
-				this.explodedSchema
-			),
-		]);
+        this.explodedSchema
+      ),
+    ]);
 
-		const columns: RawColumn[] = columnsResult.rows;
-		const primaryKeys = primaryKeysResult.rows;
-		let geometryColumns: RawGeometryColumn[] = [];
+    const columns: RawColumn[] = columnsResult.rows;
+    const primaryKeys = primaryKeysResult.rows;
+    let geometryColumns: RawGeometryColumn[] = [];
 
-		// Before we fetch the available geometry types, we'll have to ensure PostGIS exists
-		// in the first place. If we don't, the transaction would error out due to the exception in
-		// SQL, which we can't catch in JS.
-		const hasPostGIS =
-			(await this.knex.raw(`SELECT oid FROM pg_proc WHERE proname = 'postgis_version'`)).rows.length > 0;
+    // Before we fetch the available geometry types, we'll have to ensure PostGIS exists
+    // in the first place. If we don't, the transaction would error out due to the exception in
+    // SQL, which we can't catch in JS.
+    const hasPostGIS =
+      (await this.knex.raw(`SELECT oid FROM pg_proc WHERE proname = 'postgis_version'`)).rows.length > 0;
 
-		if (hasPostGIS) {
-			const result = await this.knex.raw<{ rows: RawGeometryColumn[] }>(
-				`WITH geometries as (
+    if (hasPostGIS) {
+      const result = await this.knex.raw<{ rows: RawGeometryColumn[] }>(
+        `WITH geometries as (
 					select * from geometry_columns
 					union
 					select * from geography_columns
@@ -173,54 +173,54 @@ export default class Postgres implements SchemaInspector {
 					AND t.table_type = 'BASE TABLE'
 				WHERE f_table_schema in (${bindings})
 				`,
-				this.explodedSchema
-			);
+        this.explodedSchema
+      );
 
-			geometryColumns = result.rows;
-		}
+      geometryColumns = result.rows;
+    }
 
-		const overview: SchemaOverview = {};
+    const overview: SchemaOverview = {};
 
-		for (const column of columns) {
-			if (column.is_identity || column.default_value?.startsWith('nextval(')) {
-				column.default_value = 'AUTO_INCREMENT';
-			} else {
-				column.default_value = parseDefaultValue(column.default_value);
-			}
+    for (const column of columns) {
+      if (column.is_identity || column.default_value?.startsWith('nextval(')) {
+        column.default_value = 'AUTO_INCREMENT';
+      } else {
+        column.default_value = parseDefaultValue(column.default_value);
+      }
 
-			if (column.table_name in overview === false) {
-				overview[column.table_name] = { columns: {}, primary: <any>undefined };
-			}
+      if (column.table_name in overview === false) {
+        overview[column.table_name] = { columns: {}, primary: <any>undefined };
+      }
 
-			if (['point', 'polygon'].includes(column.data_type)) {
-				column.data_type = 'unknown';
-			}
+      if (['point', 'polygon'].includes(column.data_type)) {
+        column.data_type = 'unknown';
+      }
 
-			overview[column.table_name]!.columns[column.column_name] = column;
-		}
+      overview[column.table_name]!.columns[column.column_name] = column;
+    }
 
-		for (const { table_name, column_name } of primaryKeys) {
-			overview[table_name]!.primary = column_name;
-		}
+    for (const { table_name, column_name } of primaryKeys) {
+      overview[table_name]!.primary = column_name;
+    }
 
-		for (const { table_name, column_name, data_type } of geometryColumns) {
-			overview[table_name]!.columns[column_name]!.data_type = data_type;
-		}
+    for (const { table_name, column_name, data_type } of geometryColumns) {
+      overview[table_name]!.columns[column_name]!.data_type = data_type;
+    }
 
-		return overview;
-	}
+    return overview;
+  }
 
-	// Tables
-	// ===============================================================================================
+  // Tables
+  // ===============================================================================================
 
-	/**
-	 * List all existing tables in the current schema/database
-	 */
-	async tables() {
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+  /**
+   * List all existing tables in the current schema/database
+   */
+  async tables() {
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const result = await this.knex.raw(
-			`
+    const result = await this.knex.raw(
+      `
 		 SELECT
 			rel.relname AS name
 		 FROM
@@ -230,25 +230,25 @@ export default class Postgres implements SchemaInspector {
 			AND rel.relkind = 'r'
 		 ORDER BY rel.relname
 	  `
-		);
+    );
 
-		return result.rows.map((row: { name: string }) => row.name);
-	}
+    return result.rows.map((row: { name: string }) => row.name);
+  }
 
-	/**
-	 * Get the table info for a given table. If table parameter is undefined, it will return all tables
-	 * in the current schema/database
-	 */
-	tableInfo(): Promise<Table[]>;
-	tableInfo(table: string): Promise<Table>;
-	async tableInfo(table?: string) {
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+  /**
+   * Get the table info for a given table. If table parameter is undefined, it will return all tables
+   * in the current schema/database
+   */
+  tableInfo(): Promise<Table[]>;
+  tableInfo(table: string): Promise<Table>;
+  async tableInfo(table?: string) {
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const bindings: any[] = [];
-		if (table) bindings.push(table);
+    const bindings: any[] = [];
+    if (table) bindings.push(table);
 
-		const result = await this.knex.raw(
-			`
+    const result = await this.knex.raw(
+      `
 		 SELECT
 			rel.relnamespace::regnamespace::text AS schema,
 			rel.relname AS name,
@@ -262,21 +262,21 @@ export default class Postgres implements SchemaInspector {
 			AND rel.relkind = 'r'
 		 ORDER BY rel.relname
 	  `,
-			bindings
-		);
+      bindings
+    );
 
-		if (table) return result.rows[0];
-		return result.rows;
-	}
+    if (table) return result.rows[0];
+    return result.rows;
+  }
 
-	/**
-	 * Check if a table exists in the current schema/database
-	 */
-	async hasTable(table: string) {
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+  /**
+   * Check if a table exists in the current schema/database
+   */
+  async hasTable(table: string) {
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const result = await this.knex.raw(
-			`
+    const result = await this.knex.raw(
+      `
 		 SELECT
 			rel.relname AS name
 		 FROM
@@ -287,26 +287,26 @@ export default class Postgres implements SchemaInspector {
 			AND rel.relname = ?
 		 ORDER BY rel.relname
 	  `,
-			[table]
-		);
+      [table]
+    );
 
-		return result.rows.length > 0;
-	}
+    return result.rows.length > 0;
+  }
 
-	// Columns
-	// ===============================================================================================
+  // Columns
+  // ===============================================================================================
 
-	/**
-	 * Get all the available columns in the current schema/database. Can be filtered to a specific table
-	 */
-	async columns(table?: string) {
-		const bindings: any[] = [];
-		if (table) bindings.push(table);
+  /**
+   * Get all the available columns in the current schema/database. Can be filtered to a specific table
+   */
+  async columns(table?: string) {
+    const bindings: any[] = [];
+    if (table) bindings.push(table);
 
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const result = await this.knex.raw(
-			`
+    const result = await this.knex.raw(
+      `
 		 SELECT
 			att.attname AS column,
 			rel.relname AS table
@@ -320,48 +320,48 @@ export default class Postgres implements SchemaInspector {
 			AND att.attnum > 0
 			AND NOT att.attisdropped;
 	  `,
-			bindings
-		);
+      bindings
+    );
 
-		return result.rows;
-	}
+    return result.rows;
+  }
 
-	/**
-	 * Get the column info for all columns, columns in a given table, or a specific column.
-	 */
-	columnInfo(): Promise<Column[]>;
-	columnInfo(table: string): Promise<Column[]>;
-	columnInfo(table: string, column: string): Promise<Column>;
-	async columnInfo(table?: string, column?: string) {
-		const { knex } = this;
+  /**
+   * Get the column info for all columns, columns in a given table, or a specific column.
+   */
+  columnInfo(): Promise<Column[]>;
+  columnInfo(table: string): Promise<Column[]>;
+  columnInfo(table: string, column: string): Promise<Column>;
+  async columnInfo(table?: string, column?: string) {
+    const { knex } = this;
 
-		const bindings: any[] = [];
-		if (table) bindings.push(table);
-		if (column) bindings.push(column);
+    const bindings: any[] = [];
+    if (table) bindings.push(table);
+    if (column) bindings.push(column);
 
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const versionResponse = await this.knex.raw(`SHOW server_version`);
+    const versionResponse = await this.knex.raw(`SHOW server_version`);
 
-		const majorVersion = versionResponse.rows?.[0]?.server_version?.split('.')?.[0] ?? 10;
+    const majorVersion = versionResponse.rows?.[0]?.server_version?.split('.')?.[0] ?? 10;
 
-		let generationSelect = `
+    let generationSelect = `
 		 NULL AS generation_expression,
 		 pg_get_expr(ad.adbin, ad.adrelid) AS default_value,
 		 FALSE AS is_generated,
 	  `;
 
-		if (Number(majorVersion) >= 12) {
-			generationSelect = `
+    if (Number(majorVersion) >= 12) {
+      generationSelect = `
 			CASE WHEN att.attgenerated = 's' THEN pg_get_expr(ad.adbin, ad.adrelid) ELSE null END AS generation_expression,
 			CASE WHEN att.attgenerated = '' THEN pg_get_expr(ad.adbin, ad.adrelid) ELSE null END AS default_value,
 			att.attgenerated = 's' AS is_generated,
 		 `;
-		}
+    }
 
-		const [columns, constraints] = await Promise.all([
-			knex.raw<{ rows: RawColumn[] }>(
-				`
+    const [columns, constraints] = await Promise.all([
+      knex.raw<{ rows: RawColumn[] }>(
+        `
 			SELECT
 				att.attname AS name,
 			  rel.relname AS table,
@@ -410,10 +410,10 @@ export default class Postgres implements SchemaInspector {
 			  AND NOT att.attisdropped
 			ORDER BY rel.relname, att.attnum;
 		 `,
-				bindings
-			),
-			knex.raw<{ rows: Constraint[] }>(
-				`
+        bindings
+      ),
+      knex.raw<{ rows: Constraint[] }>(
+        `
 			SELECT
 			  con.contype AS type,
 			  rel.relname AS table,
@@ -437,98 +437,98 @@ export default class Postgres implements SchemaInspector {
 			  ${table ? 'AND rel.relname = ?' : ''}
 			  ${column ? 'AND att.attname = ?' : ''}
 			`,
-				bindings
-			),
-		]);
+        bindings
+      ),
+    ]);
 
-		const parsedColumns: Column[] = columns.rows.map((col): Column => {
-			const constraintsForColumn = constraints.rows.filter(
-				(constraint) => constraint.table === col.table && constraint.column === col.name
-			);
+    const parsedColumns: Column[] = columns.rows.map((col): Column => {
+      const constraintsForColumn = constraints.rows.filter(
+        (constraint) => constraint.table === col.table && constraint.column === col.name
+      );
 
-			const foreignKeyConstraint = constraintsForColumn.find((constraint) => constraint.type === 'f');
+      const foreignKeyConstraint = constraintsForColumn.find((constraint) => constraint.type === 'f');
 
-			return {
-				...col,
-				is_unique: constraintsForColumn.some((constraint) => ['u', 'p'].includes(constraint.type)),
-				is_primary_key: constraintsForColumn.some((constraint) => constraint.type === 'p'),
-				has_auto_increment: constraintsForColumn.some((constraint) => constraint.has_auto_increment),
-				default_value: parseDefaultValue(col.default_value),
-				foreign_key_schema: foreignKeyConstraint?.foreign_key_schema ?? null,
-				foreign_key_table: foreignKeyConstraint?.foreign_key_table ?? null,
-				foreign_key_column: foreignKeyConstraint?.foreign_key_column ?? null,
-			};
-		});
+      return {
+        ...col,
+        is_unique: constraintsForColumn.some((constraint) => ['u', 'p'].includes(constraint.type)),
+        is_primary_key: constraintsForColumn.some((constraint) => constraint.type === 'p'),
+        has_auto_increment: constraintsForColumn.some((constraint) => constraint.has_auto_increment),
+        default_value: parseDefaultValue(col.default_value),
+        foreign_key_schema: foreignKeyConstraint?.foreign_key_schema ?? null,
+        foreign_key_table: foreignKeyConstraint?.foreign_key_table ?? null,
+        foreign_key_column: foreignKeyConstraint?.foreign_key_column ?? null,
+      };
+    });
 
-		if (table && column) return parsedColumns[0];
+    if (table && column) return parsedColumns[0];
 
-		const hasPostGIS =
-			(await this.knex.raw(`SELECT oid FROM pg_proc WHERE proname = 'postgis_version'`)).rows.length > 0;
+    const hasPostGIS =
+      (await this.knex.raw(`SELECT oid FROM pg_proc WHERE proname = 'postgis_version'`)).rows.length > 0;
 
-		if (!hasPostGIS) {
-			return parsedColumns;
-		}
+    if (!hasPostGIS) {
+      return parsedColumns;
+    }
 
-		for (const column of parsedColumns) {
-			if (['point', 'polygon'].includes(column.data_type)) {
-				column.data_type = 'unknown';
-			}
-		}
+    for (const column of parsedColumns) {
+      if (['point', 'polygon'].includes(column.data_type)) {
+        column.data_type = 'unknown';
+      }
+    }
 
-		const query = this.knex
-			.with(
-				'geometries',
-				this.knex.raw(`
+    const query = this.knex
+      .with(
+        'geometries',
+        this.knex.raw(`
 				select * from geometry_columns
 				union
 				select * from geography_columns
 		`)
-			)
-			.select<Column[]>({
-				table: 'f_table_name',
-				name: 'f_geometry_column',
-				data_type: 'type',
-			})
-			.from('geometries')
-			.whereIn('f_table_schema', this.explodedSchema);
+      )
+      .select<Column[]>({
+        table: 'f_table_name',
+        name: 'f_geometry_column',
+        data_type: 'type',
+      })
+      .from('geometries')
+      .whereIn('f_table_schema', this.explodedSchema);
 
-		if (table) {
-			query.andWhere('f_table_name', table);
-		}
+    if (table) {
+      query.andWhere('f_table_name', table);
+    }
 
-		if (column) {
-			const parsedColumn = parsedColumns[0]!;
-			const geometry = await query.andWhere('f_geometry_column', column).first();
+    if (column) {
+      const parsedColumn = parsedColumns[0]!;
+      const geometry = await query.andWhere('f_geometry_column', column).first();
 
-			if (geometry) {
-				parsedColumn.data_type = geometry.data_type;
-			}
-		}
+      if (geometry) {
+        parsedColumn.data_type = geometry.data_type;
+      }
+    }
 
-		const geometries = await query;
+    const geometries = await query;
 
-		for (const column of parsedColumns) {
-			const geometry = geometries.find((geometry) => {
-				return column.name == geometry.name && column.table == geometry.table;
-			});
+    for (const column of parsedColumns) {
+      const geometry = geometries.find((geometry) => {
+        return column.name == geometry.name && column.table == geometry.table;
+      });
 
-			if (geometry) {
-				column.data_type = geometry.data_type;
-			}
-		}
+      if (geometry) {
+        column.data_type = geometry.data_type;
+      }
+    }
 
-		if (table && column) return parsedColumns[0];
-		return parsedColumns;
-	}
+    if (table && column) return parsedColumns[0];
+    return parsedColumns;
+  }
 
-	/**
-	 * Check if the given table contains the given column
-	 */
-	async hasColumn(table: string, column: string) {
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+  /**
+   * Check if the given table contains the given column
+   */
+  async hasColumn(table: string, column: string) {
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const result = await this.knex.raw(
-			`
+    const result = await this.knex.raw(
+      `
 		 SELECT
 			att.attname AS column,
 			rel.relname AS table
@@ -543,20 +543,20 @@ export default class Postgres implements SchemaInspector {
 			AND att.attnum > 0
 			AND NOT att.attisdropped;
 	  `,
-			[table, column]
-		);
+      [table, column]
+    );
 
-		return result.rows;
-	}
+    return result.rows;
+  }
 
-	/**
-	 * Get the primary key column for the given table
-	 */
-	async primary(table: string): Promise<string | null> {
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+  /**
+   * Get the primary key column for the given table
+   */
+  async primary(table: string): Promise<string | null> {
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const result = await this.knex.raw(
-			`
+    const result = await this.knex.raw(
+      `
 		 SELECT
 			  att.attname AS column
 			FROM
@@ -568,23 +568,23 @@ export default class Postgres implements SchemaInspector {
 			  AND array_length(con.conkey, 1) <= 1
 			  AND rel.relname = ?
 	  `,
-			[table]
-		);
+      [table]
+    );
 
-		return result.rows?.[0]?.column ?? null;
-	}
+    return result.rows?.[0]?.column ?? null;
+  }
 
-	// Foreign Keys
-	// ===============================================================================================
+  // Foreign Keys
+  // ===============================================================================================
 
-	async foreignKeys(table?: string) {
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+  async foreignKeys(table?: string) {
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const bindings: any[] = [];
-		if (table) bindings.push(table);
+    const bindings: any[] = [];
+    if (table) bindings.push(table);
 
-		const result = await this.knex.raw(
-			`
+    const result = await this.knex.raw(
+      `
 		  SELECT
 			  con.conname AS constraint_name,
 			  rel.relname AS table,
@@ -632,9 +632,9 @@ export default class Postgres implements SchemaInspector {
 			  AND con.contype = 'f'
 			  ${table ? 'AND rel.relname = ?' : ''}
 	  `,
-			bindings
-		);
+      bindings
+    );
 
-		return result.rows;
-	}
+    return result.rows;
+  }
 }

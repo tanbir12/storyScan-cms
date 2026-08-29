@@ -5,26 +5,26 @@ import { mount } from '@vue/test-utils';
 import { useEventListener } from '@/composables/use-event-listener';
 
 test('Registers the event listener on mount, unregisters on unmount', () => {
-	const target = {
-		addEventListener: vi.fn(),
-		removeEventListener: vi.fn(),
-	} as any;
+  const target = {
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  } as any;
 
-	// eslint-disable-next-line @typescript-eslint/no-empty-function
-	const testHandler = () => {};
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  const testHandler = () => {};
 
-	const TestComponent = defineComponent({
-		setup() {
-			return useEventListener(target, 'click', testHandler);
-		},
-		render: () => h('div'),
-	});
+  const TestComponent = defineComponent({
+    setup() {
+      return useEventListener(target, 'click', testHandler);
+    },
+    render: () => h('div'),
+  });
 
-	const wrapper = mount(TestComponent);
+  const wrapper = mount(TestComponent);
 
-	expect(target.addEventListener).toHaveBeenCalledWith('click', testHandler, undefined);
+  expect(target.addEventListener).toHaveBeenCalledWith('click', testHandler, undefined);
 
-	wrapper.unmount();
+  wrapper.unmount();
 
-	expect(target.removeEventListener).toHaveBeenCalledWith('click', testHandler, undefined);
+  expect(target.removeEventListener).toHaveBeenCalledWith('click', testHandler, undefined);
 });

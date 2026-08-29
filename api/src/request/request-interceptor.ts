@@ -7,25 +7,25 @@ import logger from '../logger.js';
 import { validateIP } from './validate-ip.js';
 
 export const requestInterceptor = async (config: InternalAxiosRequestConfig) => {
-	const uri = axios.getUri(config);
+  const uri = axios.getUri(config);
 
-	const { hostname } = new URL(uri);
+  const { hostname } = new URL(uri);
 
-	let ip;
+  let ip;
 
-	if (isIP(hostname) === 0) {
-		try {
-			const dns = await lookup(hostname);
-			ip = dns.address;
-		} catch (err: any) {
-			logger.warn(err, `Couldn't lookup the DNS for url "${uri}"`);
-			throw new Error(`Requested URL "${uri}" resolves to a denied IP address`);
-		}
-	} else {
-		ip = hostname;
-	}
+  if (isIP(hostname) === 0) {
+    try {
+      const dns = await lookup(hostname);
+      ip = dns.address;
+    } catch (err: any) {
+      logger.warn(err, `Couldn't lookup the DNS for url "${uri}"`);
+      throw new Error(`Requested URL "${uri}" resolves to a denied IP address`);
+    }
+  } else {
+    ip = hostname;
+  }
 
-	await validateIP(ip, uri);
+  await validateIP(ip, uri);
 
-	return config;
+  return config;
 };

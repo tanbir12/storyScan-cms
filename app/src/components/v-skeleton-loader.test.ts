@@ -4,27 +4,27 @@ import { mount } from '@vue/test-utils';
 import VSkeletonLoader from './v-skeleton-loader.vue';
 
 test('Mount component', () => {
-	expect(VSkeletonLoader).toBeTruthy();
+  expect(VSkeletonLoader).toBeTruthy();
 
-	const wrapper = mount(VSkeletonLoader, {
-		props: {
-			type: 'list-item-icon',
-		},
-	});
+  const wrapper = mount(VSkeletonLoader, {
+    props: {
+      type: 'list-item-icon',
+    },
+  });
 
-	expect(wrapper.html()).toMatchSnapshot();
+  expect(wrapper.html()).toMatchSnapshot();
 });
 
 test('type prop', () => {
-	const types = ['input', 'input-tall', 'block-list-item', 'block-list-item-dense', 'text', 'list-item-icon'];
+  const types = ['input', 'input-tall', 'block-list-item', 'block-list-item-dense', 'text', 'list-item-icon'];
 
-	for (const type of types) {
-		const wrapper = mount(VSkeletonLoader, {
-			props: {
-				type,
-			},
-		});
+  for (const type of types) {
+    const wrapper = mount(VSkeletonLoader, {
+      props: {
+        type,
+      },
+    });
 
-		expect(wrapper.classes()).toContain(type);
-	}
+    expect(wrapper.classes()).toContain(type);
+  }
 });

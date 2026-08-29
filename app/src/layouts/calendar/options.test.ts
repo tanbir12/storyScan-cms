@@ -9,30 +9,30 @@ let i18n: I18n;
 let global: GlobalMountOptions;
 
 beforeAll(() => {
-	i18n = createI18n({
-		legacy: false,
-	});
+  i18n = createI18n({
+    legacy: false,
+  });
 
-	// silences locale message not found warnings
-	vi.spyOn(i18n.global, 't').mockImplementation((key: string) => key);
+  // silences locale message not found warnings
+  vi.spyOn(i18n.global, 't').mockImplementation((key: string) => key);
 
-	global = {
-		stubs: ['v-field-template', 'v-select'],
-		plugins: [i18n],
-	};
+  global = {
+    stubs: ['v-field-template', 'v-select'],
+    plugins: [i18n],
+  };
 });
 
 test('should have days array in firstDayOptions variable', async () => {
-	const wrapper = mount(Options, {
-		props: {
-			collection: 'test',
-			dateFields: ['test'],
-		},
-		shallow: true,
-		global,
-	});
+  const wrapper = mount(Options, {
+    props: {
+      collection: 'test',
+      dateFields: ['test'],
+    },
+    shallow: true,
+    global,
+  });
 
-	const expected = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const expected = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-	expect(wrapper.vm.firstDayOptions.map((option: { text: string; value: number }) => option.text)).toEqual(expected);
+  expect(wrapper.vm.firstDayOptions.map((option: { text: string; value: number }) => option.text)).toEqual(expected);
 });

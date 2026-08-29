@@ -1,13 +1,13 @@
 <template>
-	<div class="content">
-		<field-detail-advanced-schema v-if="currentTab === 'schema'" />
-		<field-detail-advanced-relationship v-if="currentTab === 'relationship'" />
-		<field-detail-advanced-field v-if="currentTab === 'field'" />
-		<field-detail-advanced-interface v-if="currentTab === 'interface'" />
-		<field-detail-advanced-display v-if="currentTab === 'display'" />
-		<field-detail-advanced-validation v-if="currentTab === 'validation'" />
-		<field-detail-advanced-conditions v-if="currentTab === 'conditions'" />
-	</div>
+  <div class="content">
+    <field-detail-advanced-schema v-if="currentTab === 'schema'" />
+    <field-detail-advanced-relationship v-if="currentTab === 'relationship'" />
+    <field-detail-advanced-field v-if="currentTab === 'field'" />
+    <field-detail-advanced-interface v-if="currentTab === 'interface'" />
+    <field-detail-advanced-display v-if="currentTab === 'display'" />
+    <field-detail-advanced-validation v-if="currentTab === 'validation'" />
+    <field-detail-advanced-conditions v-if="currentTab === 'conditions'" />
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -20,7 +20,7 @@ import FieldDetailAdvancedValidation from './field-detail-advanced-validation.vu
 import FieldDetailAdvancedConditions from './field-detail-advanced-conditions.vue';
 
 interface Props {
-	currentTab: string;
+  currentTab: string;
 }
 
 defineProps<Props>();
@@ -28,8 +28,8 @@ defineProps<Props>();
 
 <style scoped>
 .content {
-	padding: var(--content-padding);
-	padding-top: 0;
-	padding-bottom: var(--content-padding-bottom);
+  padding: var(--content-padding);
+  padding-top: 0;
+  padding-bottom: var(--content-padding-bottom);
 }
 </style>

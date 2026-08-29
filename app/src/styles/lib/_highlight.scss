@@ -1,6 +1,6 @@
 .hljs,
 .hljs-subst {
-	color: var(--foreground-normal);
+  color: var(--foreground-normal);
 }
 
 .hljs-keyword,
@@ -8,7 +8,7 @@
 .hljs-selector-tag,
 .hljs-doctag,
 .hljs-name {
-	color: var(--danger);
+  color: var(--danger);
 }
 
 .hljs-built_in,
@@ -16,7 +16,7 @@
 .hljs-bullet,
 .hljs-code,
 .hljs-addition {
-	color: var(--danger);
+  color: var(--danger);
 }
 
 .hljs-regexp,
@@ -26,7 +26,7 @@
 .hljs-link,
 .hljs-selector-attr,
 .hljs-selector-pseudo {
-	color: var(--success-125);
+  color: var(--success-125);
 }
 
 .hljs-type,
@@ -36,42 +36,42 @@
 .hljs-quote,
 .hljs-template-tag,
 .hljs-deletion {
-	color: var(--success);
+  color: var(--success);
 }
 
 .hljs-title,
 .hljs-section {
-	color: var(--purple);
+  color: var(--purple);
 }
 
 .hljs-params {
-	color: var(--warning);
+  color: var(--warning);
 }
 
 .hljs-comment {
-	color: var(--foreground-subdued);
+  color: var(--foreground-subdued);
 }
 
 .hljs-meta-keyword {
-	color: var(--danger);
+  color: var(--danger);
 }
 
 .hljs-meta {
-	color: #434f54;
+  color: #434f54;
 }
 
 .hljs-emphasis {
-	font-style: italic;
+  font-style: italic;
 }
 
 .hljs-strong {
-	// font-weight: bold;
+  // font-weight: bold;
 }
 
 .hljs-function {
-	color: var(--purple);
+  color: var(--purple);
 }
 
 .hljs-number {
-	color: var(--success);
+  color: var(--success);
 }

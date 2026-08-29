@@ -15,33 +15,33 @@ export * from './types/overview.js';
 export * from './types/schema-inspector.js';
 
 export const createInspector = (knex: Knex) => {
-	let constructor: SchemaInspectorConstructor;
+  let constructor: SchemaInspectorConstructor;
 
-	switch (knex.client.constructor.name) {
-		case 'Client_MySQL':
-		case 'Client_MySQL2':
-			constructor = MySQLSchemaInspector;
-			break;
-		case 'Client_PG':
-			constructor = PostgresSchemaInspector;
-			break;
-		case 'Client_CockroachDB':
-			constructor = CockroachDBSchemaInspector;
-			break;
-		case 'Client_SQLite3':
-			constructor = SqliteSchemaInspector;
-			break;
-		case 'Client_Oracledb':
-		case 'Client_Oracle':
-			constructor = OracleDBSchemaInspector;
-			break;
-		case 'Client_MSSQL':
-			constructor = MSSQLSchemaInspector;
-			break;
+  switch (knex.client.constructor.name) {
+    case 'Client_MySQL':
+    case 'Client_MySQL2':
+      constructor = MySQLSchemaInspector;
+      break;
+    case 'Client_PG':
+      constructor = PostgresSchemaInspector;
+      break;
+    case 'Client_CockroachDB':
+      constructor = CockroachDBSchemaInspector;
+      break;
+    case 'Client_SQLite3':
+      constructor = SqliteSchemaInspector;
+      break;
+    case 'Client_Oracledb':
+    case 'Client_Oracle':
+      constructor = OracleDBSchemaInspector;
+      break;
+    case 'Client_MSSQL':
+      constructor = MSSQLSchemaInspector;
+      break;
 
-		default:
-			throw Error('Unsupported driver used: ' + knex.client.constructor.name);
-	}
+    default:
+      throw Error('Unsupported driver used: ' + knex.client.constructor.name);
+  }
 
-	return new constructor(knex);
+  return new constructor(knex);
 };

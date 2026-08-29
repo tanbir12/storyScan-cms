@@ -5,15 +5,15 @@ import { useUserStore } from '@/stores/user';
  * configured to be "auto"
  */
 export function getTheme(): 'light' | 'dark' {
-	const userStore = useUserStore();
+  const userStore = useUserStore();
 
-	if (!userStore.currentUser || !('theme' in userStore.currentUser) || userStore.currentUser.theme === 'auto') {
-		if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-			return 'dark';
-		}
+  if (!userStore.currentUser || !('theme' in userStore.currentUser) || userStore.currentUser.theme === 'auto') {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
 
-		return 'light';
-	}
+    return 'light';
+  }
 
-	return userStore.currentUser.theme as 'light' | 'dark';
+  return userStore.currentUser.theme as 'light' | 'dark';
 }

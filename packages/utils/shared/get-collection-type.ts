@@ -7,7 +7,7 @@ import type { Collection, CollectionType } from '@wbce-d9/types';
  * @returns collection type
  */
 export function getCollectionType(collection: Collection): CollectionType {
-	if (collection.schema) return 'table';
-	if (collection.meta) return 'alias';
-	return 'unknown';
+  if (collection.schema) return 'table';
+  if (collection.meta) return 'alias';
+  return 'unknown';
 }

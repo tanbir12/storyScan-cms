@@ -6,9 +6,9 @@ import Tooltip from './tooltip';
 import Markdown from './markdown';
 
 export function registerDirectives(app: App): void {
-	app.directive('click-outside', ClickOutside);
-	app.directive('context-menu', ContextMenu);
-	app.directive('focus', Focus);
-	app.directive('tooltip', Tooltip);
-	app.directive('md', Markdown);
+  app.directive('click-outside', ClickOutside);
+  app.directive('context-menu', ContextMenu);
+  app.directive('focus', Focus);
+  app.directive('tooltip', Tooltip);
+  app.directive('md', Markdown);
 }

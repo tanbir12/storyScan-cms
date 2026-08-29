@@ -9,15 +9,15 @@ vi.stubGlobal('crypto', cryptoStub);
 import config from './index';
 
 beforeEach(() => {
-	setActivePinia(
-		createTestingPinia({
-			createSpy: vi.fn,
-		})
-	);
+  setActivePinia(
+    createTestingPinia({
+      createSpy: vi.fn,
+    })
+  );
 });
 
 describe('Overview', () => {
-	it('Renders empty array', () => {
-		expect(config.overview()).toEqual([]);
-	});
+  it('Renders empty array', () => {
+    expect(config.overview()).toEqual([]);
+  });
 });

@@ -1,9 +1,9 @@
 <template>
-	<relationship-m2o v-if="localType === 'm2o' || localType === 'file'" />
-	<relationship-o2m v-else-if="localType === 'o2m'" />
-	<relationship-m2m v-else-if="localType === 'm2m' || localType === 'files'" />
-	<relationship-m2a v-else-if="localType === 'm2a'" />
-	<relationship-translations v-else-if="localType === 'translations'" />
+  <relationship-m2o v-if="localType === 'm2o' || localType === 'file'" />
+  <relationship-o2m v-else-if="localType === 'o2m'" />
+  <relationship-m2m v-else-if="localType === 'm2m' || localType === 'files'" />
+  <relationship-m2a v-else-if="localType === 'm2a'" />
+  <relationship-translations v-else-if="localType === 'translations'" />
 </template>
 
 <script lang="ts">
@@ -19,19 +19,19 @@ import { storeToRefs } from 'pinia';
 import { useFieldDetailStore } from '../store';
 
 export default defineComponent({
-	components: {
-		RelationshipM2o,
-		RelationshipO2m,
-		RelationshipM2m,
-		RelationshipM2a,
-		RelationshipTranslations,
-	},
-	setup() {
-		const fieldDetailStore = useFieldDetailStore();
+  components: {
+    RelationshipM2o,
+    RelationshipO2m,
+    RelationshipM2m,
+    RelationshipM2a,
+    RelationshipTranslations,
+  },
+  setup() {
+    const fieldDetailStore = useFieldDetailStore();
 
-		const { collection, localType } = storeToRefs(fieldDetailStore);
+    const { collection, localType } = storeToRefs(fieldDetailStore);
 
-		return { collection, localType };
-	},
+    return { collection, localType };
+  },
 });
 </script>

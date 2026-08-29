@@ -8,79 +8,79 @@ import { merge } from 'lodash';
 import { useCollectionsStore } from './collections';
 
 beforeEach(() => {
-	setActivePinia(
-		createTestingPinia({
-			createSpy: vi.fn,
-			stubActions: false,
-		})
-	);
+  setActivePinia(
+    createTestingPinia({
+      createSpy: vi.fn,
+      stubActions: false,
+    })
+  );
 });
 
 const mockCollection = {
-	collection: 'a',
-	meta: {},
-	schema: {},
+  collection: 'a',
+  meta: {},
+  schema: {},
 } as Collection;
 
 test('parseField action should translate field name when translations are added then removed', async () => {
-	const collectionsStore = useCollectionsStore();
+  const collectionsStore = useCollectionsStore();
 
-	const mockCollectionWithTranslations = merge({}, mockCollection, {
-		meta: {
-			translations: [
-				{
-					language: 'en-US',
-					translation: 'Collection A en-US',
-				},
-			],
-		},
-	});
+  const mockCollectionWithTranslations = merge({}, mockCollection, {
+    meta: {
+      translations: [
+        {
+          language: 'en-US',
+          translation: 'Collection A en-US',
+        },
+      ],
+    },
+  });
 
-	collectionsStore.collections = [mockCollectionWithTranslations].map(collectionsStore.prepareCollectionForApp);
-	expect(collectionsStore.collections[0].name).toEqual('Collection A en-US');
-	expect(i18n.global.te(`collection_names.${mockCollection.collection}`)).toBe(true);
+  collectionsStore.collections = [mockCollectionWithTranslations].map(collectionsStore.prepareCollectionForApp);
+  expect(collectionsStore.collections[0].name).toEqual('Collection A en-US');
+  expect(i18n.global.te(`collection_names.${mockCollection.collection}`)).toBe(true);
 
-	const mockCollectionWithMissingTranslations = merge({}, mockCollection, {
-		meta: {
-			translations: [
-				{
-					language: 'zh-CN',
-					translation: 'Collection A zh-CN',
-				},
-			],
-		},
-	});
+  const mockCollectionWithMissingTranslations = merge({}, mockCollection, {
+    meta: {
+      translations: [
+        {
+          language: 'zh-CN',
+          translation: 'Collection A zh-CN',
+        },
+      ],
+    },
+  });
 
-	collectionsStore.collections = [mockCollectionWithMissingTranslations].map(collectionsStore.prepareCollectionForApp);
-	expect(collectionsStore.collections[0].name).toEqual('A');
-	expect(i18n.global.te(`collection_names.${mockCollection.collection}`)).toBe(false);
+  collectionsStore.collections = [mockCollectionWithMissingTranslations].map(collectionsStore.prepareCollectionForApp);
+  expect(collectionsStore.collections[0].name).toEqual('A');
+  expect(i18n.global.te(`collection_names.${mockCollection.collection}`)).toBe(false);
 });
 
 test('parseField action should translate field name when all translations are removed', async () => {
-	const collectionsStore = useCollectionsStore();
+  const collectionsStore = useCollectionsStore();
 
-	const mockCollectionWithTranslations = merge({}, mockCollection, {
-		meta: {
-			translations: [
-				{
-					language: 'en-US',
-					translation: 'Collection A en-US',
-				},
-			],
-		},
-	});
+  const mockCollectionWithTranslations = merge({}, mockCollection, {
+    meta: {
+      translations: [
+        {
+          language: 'en-US',
+          translation: 'Collection A en-US',
+        },
+      ],
+    },
+  });
 
-	collectionsStore.collections = [mockCollectionWithTranslations].map(collectionsStore.prepareCollectionForApp);
-	expect(collectionsStore.collections[0].name).toEqual('Collection A en-US');
-	expect(i18n.global.te(`collection_names.${mockCollection.collection}`)).toBe(true);
+  collectionsStore.collections = [mockCollectionWithTranslations].map(collectionsStore.prepareCollectionForApp);
+  expect(collectionsStore.collections[0].name).toEqual('Collection A en-US');
+  expect(i18n.global.te(`collection_names.${mockCollection.collection}`)).toBe(true);
 
-	const mockCollectionWithoutTranslations = merge({}, mockCollection, {
-		meta: {
-			translations: null,
-		},
-	});
+  const mockCollectionWithoutTranslations = merge({}, mockCollection, {
+    meta: {
+      translations: null,
+    },
+  });
 
-	collectionsStore.collections = [mockCollectionWithoutTranslations].map(collectionsStore.prepareCollectionForApp);
-	expect(collectionsStore.collections[0].name).toEqual('A');
-	expect(i18n.global.te(`collection_names.${mockCollection.collection}`)).toBe(false);
+  collectionsStore.collections = [mockCollectionWithoutTranslations].map(collectionsStore.prepareCollectionForApp);
+  expect(collectionsStore.collections[0].name).toEqual('A');
+  expect(i18n.global.te(`collection_names.${mockCollection.collection}`)).toBe(false);
 });

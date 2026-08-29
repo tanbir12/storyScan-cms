@@ -16,278 +16,278 @@ const router = express.Router();
 router.use(useCollection('directus_shares'));
 
 const sharedLoginSchema = Joi.object({
-	share: Joi.string().required(),
-	password: Joi.string(),
+  share: Joi.string().required(),
+  password: Joi.string(),
 }).unknown();
 
 router.post(
-	'/auth',
-	asyncHandler(async (req, res, next) => {
-		// This doesn't use accountability, as the user isn't logged in at this point
-		const service = new SharesService({
-			schema: req.schema,
-		});
+  '/auth',
+  asyncHandler(async (req, res, next) => {
+    // This doesn't use accountability, as the user isn't logged in at this point
+    const service = new SharesService({
+      schema: req.schema,
+    });
 
-		const { error } = sharedLoginSchema.validate(req.body);
+    const { error } = sharedLoginSchema.validate(req.body);
 
-		if (error) {
-			throw new InvalidPayloadException(error.message);
-		}
+    if (error) {
+      throw new InvalidPayloadException(error.message);
+    }
 
-		const { accessToken, refreshToken, expires } = await service.login(req.body);
+    const { accessToken, refreshToken, expires } = await service.login(req.body);
 
-		res?.cookie(env['ACCESS_TOKEN_COOKIE_NAME'], accessToken, ACCESS_COOKIE_OPTIONS);
-		res?.cookie(env['REFRESH_TOKEN_COOKIE_NAME'], refreshToken, REFRESH_COOKIE_OPTIONS);
+    res?.cookie(env['ACCESS_TOKEN_COOKIE_NAME'], accessToken, ACCESS_COOKIE_OPTIONS);
+    res?.cookie(env['REFRESH_TOKEN_COOKIE_NAME'], refreshToken, REFRESH_COOKIE_OPTIONS);
 
-		res.locals['payload'] = { data: { access_token: accessToken, expires } };
+    res.locals['payload'] = { data: { access_token: accessToken, expires } };
 
-		return next();
-	}),
-	respond
+    return next();
+  }),
+  respond
 );
 
 const sharedInviteSchema = Joi.object({
-	share: Joi.string().required(),
-	emails: Joi.array().items(Joi.string()),
+  share: Joi.string().required(),
+  emails: Joi.array().items(Joi.string()),
 }).unknown();
 
 router.post(
-	'/invite',
-	asyncHandler(async (req, _res, next) => {
-		const service = new SharesService({
-			schema: req.schema,
-			accountability: req.accountability,
-		});
+  '/invite',
+  asyncHandler(async (req, _res, next) => {
+    const service = new SharesService({
+      schema: req.schema,
+      accountability: req.accountability,
+    });
 
-		const { error } = sharedInviteSchema.validate(req.body);
+    const { error } = sharedInviteSchema.validate(req.body);
 
-		if (error) {
-			throw new InvalidPayloadException(error.message);
-		}
+    if (error) {
+      throw new InvalidPayloadException(error.message);
+    }
 
-		await service.invite(req.body);
+    await service.invite(req.body);
 
-		return next();
-	}),
-	respond
+    return next();
+  }),
+  respond
 );
 
 router.post(
-	'/',
-	asyncHandler(async (req, res, next) => {
-		const service = new SharesService({
-			accountability: req.accountability,
-			schema: req.schema,
-		});
+  '/',
+  asyncHandler(async (req, res, next) => {
+    const service = new SharesService({
+      accountability: req.accountability,
+      schema: req.schema,
+    });
 
-		const savedKeys: PrimaryKey[] = [];
+    const savedKeys: PrimaryKey[] = [];
 
-		if (Array.isArray(req.body)) {
-			const keys = await service.createMany(req.body);
-			savedKeys.push(...keys);
-		} else {
-			const key = await service.createOne(req.body);
-			savedKeys.push(key);
-		}
+    if (Array.isArray(req.body)) {
+      const keys = await service.createMany(req.body);
+      savedKeys.push(...keys);
+    } else {
+      const key = await service.createOne(req.body);
+      savedKeys.push(key);
+    }
 
-		try {
-			if (Array.isArray(req.body)) {
-				const items = await service.readMany(savedKeys, req.sanitizedQuery);
-				res.locals['payload'] = { data: items };
-			} else {
-				const item = await service.readOne(savedKeys[0]!, req.sanitizedQuery);
-				res.locals['payload'] = { data: item };
-			}
-		} catch (error) {
-			if (error instanceof ForbiddenException) {
-				return next();
-			}
+    try {
+      if (Array.isArray(req.body)) {
+        const items = await service.readMany(savedKeys, req.sanitizedQuery);
+        res.locals['payload'] = { data: items };
+      } else {
+        const item = await service.readOne(savedKeys[0]!, req.sanitizedQuery);
+        res.locals['payload'] = { data: item };
+      }
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        return next();
+      }
 
-			throw error;
-		}
+      throw error;
+    }
 
-		return next();
-	}),
-	respond
+    return next();
+  }),
+  respond
 );
 
 const readHandler = asyncHandler(async (req, res, next) => {
-	const service = new SharesService({
-		accountability: req.accountability,
-		schema: req.schema,
-	});
+  const service = new SharesService({
+    accountability: req.accountability,
+    schema: req.schema,
+  });
 
-	const records = await service.readByQuery(req.sanitizedQuery);
+  const records = await service.readByQuery(req.sanitizedQuery);
 
-	res.locals['payload'] = { data: records || null };
-	return next();
+  res.locals['payload'] = { data: records || null };
+  return next();
 });
 
 router.get('/', validateBatch('read'), readHandler, respond);
 router.search('/', validateBatch('read'), readHandler, respond);
 
 router.get(
-	`/info/:pk(${UUID_REGEX})`,
-	asyncHandler(async (req, res, next) => {
-		const service = new SharesService({
-			schema: req.schema,
-		});
+  `/info/:pk(${UUID_REGEX})`,
+  asyncHandler(async (req, res, next) => {
+    const service = new SharesService({
+      schema: req.schema,
+    });
 
-		const record = await service.readOne(req.params['pk']!, {
-			fields: ['id', 'collection', 'item', 'password', 'max_uses', 'times_used', 'date_start', 'date_end'],
-			filter: {
-				_and: [
-					{
-						_or: [
-							{
-								date_start: {
-									_lte: new Date().toISOString(),
-								},
-							},
-							{
-								date_start: {
-									_null: true,
-								},
-							},
-						],
-					},
-					{
-						_or: [
-							{
-								date_end: {
-									_gte: new Date().toISOString(),
-								},
-							},
-							{
-								date_end: {
-									_null: true,
-								},
-							},
-						],
-					},
-				],
-			},
-		});
+    const record = await service.readOne(req.params['pk']!, {
+      fields: ['id', 'collection', 'item', 'password', 'max_uses', 'times_used', 'date_start', 'date_end'],
+      filter: {
+        _and: [
+          {
+            _or: [
+              {
+                date_start: {
+                  _lte: new Date().toISOString(),
+                },
+              },
+              {
+                date_start: {
+                  _null: true,
+                },
+              },
+            ],
+          },
+          {
+            _or: [
+              {
+                date_end: {
+                  _gte: new Date().toISOString(),
+                },
+              },
+              {
+                date_end: {
+                  _null: true,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    });
 
-		res.locals['payload'] = { data: record || null };
-		return next();
-	}),
-	respond
+    res.locals['payload'] = { data: record || null };
+    return next();
+  }),
+  respond
 );
 
 router.get(
-	`/:pk(${UUID_REGEX})`,
-	asyncHandler(async (req, res, next) => {
-		const service = new SharesService({
-			accountability: req.accountability,
-			schema: req.schema,
-		});
+  `/:pk(${UUID_REGEX})`,
+  asyncHandler(async (req, res, next) => {
+    const service = new SharesService({
+      accountability: req.accountability,
+      schema: req.schema,
+    });
 
-		const record = await service.readOne(req.params['pk']!, req.sanitizedQuery);
+    const record = await service.readOne(req.params['pk']!, req.sanitizedQuery);
 
-		res.locals['payload'] = { data: record || null };
-		return next();
-	}),
-	respond
+    res.locals['payload'] = { data: record || null };
+    return next();
+  }),
+  respond
 );
 
 router.patch(
-	'/',
-	validateBatch('update'),
-	asyncHandler(async (req, res, next) => {
-		const service = new SharesService({
-			accountability: req.accountability,
-			schema: req.schema,
-		});
+  '/',
+  validateBatch('update'),
+  asyncHandler(async (req, res, next) => {
+    const service = new SharesService({
+      accountability: req.accountability,
+      schema: req.schema,
+    });
 
-		let keys: PrimaryKey[] = [];
+    let keys: PrimaryKey[] = [];
 
-		if (Array.isArray(req.body)) {
-			keys = await service.updateBatch(req.body);
-		} else if (req.body.keys) {
-			keys = await service.updateMany(req.body.keys, req.body.data);
-		} else {
-			const sanitizedQuery = sanitizeQuery(req.body.query, req.accountability);
-			keys = await service.updateByQuery(sanitizedQuery, req.body.data);
-		}
+    if (Array.isArray(req.body)) {
+      keys = await service.updateBatch(req.body);
+    } else if (req.body.keys) {
+      keys = await service.updateMany(req.body.keys, req.body.data);
+    } else {
+      const sanitizedQuery = sanitizeQuery(req.body.query, req.accountability);
+      keys = await service.updateByQuery(sanitizedQuery, req.body.data);
+    }
 
-		try {
-			const result = await service.readMany(keys, req.sanitizedQuery);
-			res.locals['payload'] = { data: result };
-		} catch (error) {
-			if (error instanceof ForbiddenException) {
-				return next();
-			}
+    try {
+      const result = await service.readMany(keys, req.sanitizedQuery);
+      res.locals['payload'] = { data: result };
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        return next();
+      }
 
-			throw error;
-		}
+      throw error;
+    }
 
-		return next();
-	}),
-	respond
+    return next();
+  }),
+  respond
 );
 
 router.patch(
-	`/:pk(${UUID_REGEX})`,
-	asyncHandler(async (req, res, next) => {
-		const service = new SharesService({
-			accountability: req.accountability,
-			schema: req.schema,
-		});
+  `/:pk(${UUID_REGEX})`,
+  asyncHandler(async (req, res, next) => {
+    const service = new SharesService({
+      accountability: req.accountability,
+      schema: req.schema,
+    });
 
-		const primaryKey = await service.updateOne(req.params['pk']!, req.body);
+    const primaryKey = await service.updateOne(req.params['pk']!, req.body);
 
-		try {
-			const item = await service.readOne(primaryKey, req.sanitizedQuery);
-			res.locals['payload'] = { data: item || null };
-		} catch (error) {
-			if (error instanceof ForbiddenException) {
-				return next();
-			}
+    try {
+      const item = await service.readOne(primaryKey, req.sanitizedQuery);
+      res.locals['payload'] = { data: item || null };
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        return next();
+      }
 
-			throw error;
-		}
+      throw error;
+    }
 
-		return next();
-	}),
-	respond
+    return next();
+  }),
+  respond
 );
 
 router.delete(
-	'/',
-	asyncHandler(async (req, _res, next) => {
-		const service = new SharesService({
-			accountability: req.accountability,
-			schema: req.schema,
-		});
+  '/',
+  asyncHandler(async (req, _res, next) => {
+    const service = new SharesService({
+      accountability: req.accountability,
+      schema: req.schema,
+    });
 
-		if (Array.isArray(req.body)) {
-			await service.deleteMany(req.body);
-		} else if (req.body.keys) {
-			await service.deleteMany(req.body.keys);
-		} else {
-			const sanitizedQuery = sanitizeQuery(req.body.query, req.accountability);
-			await service.deleteByQuery(sanitizedQuery);
-		}
+    if (Array.isArray(req.body)) {
+      await service.deleteMany(req.body);
+    } else if (req.body.keys) {
+      await service.deleteMany(req.body.keys);
+    } else {
+      const sanitizedQuery = sanitizeQuery(req.body.query, req.accountability);
+      await service.deleteByQuery(sanitizedQuery);
+    }
 
-		return next();
-	}),
-	respond
+    return next();
+  }),
+  respond
 );
 
 router.delete(
-	`/:pk(${UUID_REGEX})`,
-	asyncHandler(async (req, _res, next) => {
-		const service = new SharesService({
-			accountability: req.accountability,
-			schema: req.schema,
-		});
+  `/:pk(${UUID_REGEX})`,
+  asyncHandler(async (req, _res, next) => {
+    const service = new SharesService({
+      accountability: req.accountability,
+      schema: req.schema,
+    });
 
-		await service.deleteOne(req.params['pk']!);
+    await service.deleteOne(req.params['pk']!);
 
-		return next();
-	}),
-	respond
+    return next();
+  }),
+  respond
 );
 
 export default router;

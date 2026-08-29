@@ -1,68 +1,68 @@
 <template>
-	<div class="translations" :class="{ split: splitViewEnabled }">
-		<div class="primary" :class="splitViewEnabled ? 'half' : 'full'">
-			<language-select v-if="showLanguageSelect" v-model="firstLang" :items="languageOptions">
-				<template #append>
-					<v-icon
-						v-if="splitViewAvailable && !splitViewEnabled"
-						v-tooltip="t('interfaces.translations.toggle_split_view')"
-						name="flip"
-						clickable
-						@click.stop="splitView = true"
-					/>
-				</template>
-			</language-select>
-			<v-form
-				v-if="languageOptions.find((lang) => lang.value === firstLang)"
-				:primary-key="
-					relationInfo?.junctionPrimaryKeyField.field
-						? firstItemInitial?.[relationInfo?.junctionPrimaryKeyField.field]
-						: null
-				"
-				:disabled="disabled || !firstChangesAllowed"
-				:loading="loading"
-				:fields="firstFields"
-				:model-value="firstItem"
-				:initial-values="firstItemInitial"
-				:badge="languageOptions.find((lang) => lang.value === firstLang)?.text"
-				:direction="languageOptions.find((lang) => lang.value === firstLang)?.direction"
-				:autofocus="autofocus"
-				inline
-				@update:model-value="updateValue($event, firstLang)"
-			/>
-			<v-divider />
-		</div>
-		<div v-if="splitViewEnabled" class="secondary" :class="splitViewEnabled ? 'half' : 'full'">
-			<language-select v-model="secondLang" :items="languageOptions" secondary>
-				<template #append>
-					<v-icon
-						v-tooltip="t('interfaces.translations.toggle_split_view')"
-						name="close"
-						clickable
-						@click.stop="splitView = !splitView"
-					/>
-				</template>
-			</language-select>
-			<v-form
-				v-if="languageOptions.find((lang) => lang.value === secondLang)"
-				:primary-key="
-					relationInfo?.junctionPrimaryKeyField.field
-						? secondItemInitial?.[relationInfo?.junctionPrimaryKeyField.field]
-						: null
-				"
-				:disabled="disabled || !secondChangesAllowed"
-				:loading="loading"
-				:initial-values="secondItemInitial"
-				:fields="secondFields"
-				:badge="languageOptions.find((lang) => lang.value === secondLang)?.text"
-				:direction="languageOptions.find((lang) => lang.value === secondLang)?.direction"
-				:model-value="secondItem"
-				inline
-				@update:model-value="updateValue($event, secondLang)"
-			/>
-			<v-divider />
-		</div>
-	</div>
+  <div class="translations" :class="{ split: splitViewEnabled }">
+    <div class="primary" :class="splitViewEnabled ? 'half' : 'full'">
+      <language-select v-if="showLanguageSelect" v-model="firstLang" :items="languageOptions">
+        <template #append>
+          <v-icon
+            v-if="splitViewAvailable && !splitViewEnabled"
+            v-tooltip="t('interfaces.translations.toggle_split_view')"
+            name="flip"
+            clickable
+            @click.stop="splitView = true"
+          />
+        </template>
+      </language-select>
+      <v-form
+        v-if="languageOptions.find((lang) => lang.value === firstLang)"
+        :primary-key="
+          relationInfo?.junctionPrimaryKeyField.field
+            ? firstItemInitial?.[relationInfo?.junctionPrimaryKeyField.field]
+            : null
+        "
+        :disabled="disabled || !firstChangesAllowed"
+        :loading="loading"
+        :fields="firstFields"
+        :model-value="firstItem"
+        :initial-values="firstItemInitial"
+        :badge="languageOptions.find((lang) => lang.value === firstLang)?.text"
+        :direction="languageOptions.find((lang) => lang.value === firstLang)?.direction"
+        :autofocus="autofocus"
+        inline
+        @update:model-value="updateValue($event, firstLang)"
+      />
+      <v-divider />
+    </div>
+    <div v-if="splitViewEnabled" class="secondary" :class="splitViewEnabled ? 'half' : 'full'">
+      <language-select v-model="secondLang" :items="languageOptions" secondary>
+        <template #append>
+          <v-icon
+            v-tooltip="t('interfaces.translations.toggle_split_view')"
+            name="close"
+            clickable
+            @click.stop="splitView = !splitView"
+          />
+        </template>
+      </language-select>
+      <v-form
+        v-if="languageOptions.find((lang) => lang.value === secondLang)"
+        :primary-key="
+          relationInfo?.junctionPrimaryKeyField.field
+            ? secondItemInitial?.[relationInfo?.junctionPrimaryKeyField.field]
+            : null
+        "
+        :disabled="disabled || !secondChangesAllowed"
+        :loading="loading"
+        :initial-values="secondItemInitial"
+        :fields="secondFields"
+        :badge="languageOptions.find((lang) => lang.value === secondLang)?.text"
+        :direction="languageOptions.find((lang) => lang.value === secondLang)?.direction"
+        :model-value="secondItem"
+        inline
+        @update:model-value="updateValue($event, secondLang)"
+      />
+      <v-divider />
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -85,36 +85,36 @@ import { useI18n } from 'vue-i18n';
 import LanguageSelect from './language-select.vue';
 
 const props = withDefaults(
-	defineProps<{
-		collection: string;
-		field: string;
-		primaryKey: string | number;
-		languageField?: string | null;
-		languageDirectionField?: string | null;
-		defaultLanguage?: string | null;
-		userLanguage?: boolean;
-		value: (number | string | Record<string, any>)[] | Record<string, any>;
-		autofocus?: boolean;
-		disabled?: boolean;
-	}>(),
-	{
-		languageField: () => null,
-		languageDirectionField: () => 'direction',
-		value: () => [],
-		autofocus: false,
-		disabled: false,
-		defaultLanguage: () => null,
-		userLanguage: false,
-	}
+  defineProps<{
+    collection: string;
+    field: string;
+    primaryKey: string | number;
+    languageField?: string | null;
+    languageDirectionField?: string | null;
+    defaultLanguage?: string | null;
+    userLanguage?: boolean;
+    value: (number | string | Record<string, any>)[] | Record<string, any>;
+    autofocus?: boolean;
+    disabled?: boolean;
+  }>(),
+  {
+    languageField: () => null,
+    languageDirectionField: () => 'direction',
+    value: () => [],
+    autofocus: false,
+    disabled: false,
+    defaultLanguage: () => null,
+    userLanguage: false,
+  }
 );
 
 const emit = defineEmits(['input']);
 
 const value = computed({
-	get: () => props.value,
-	set: (val) => {
-		emit('input', val);
-	},
+  get: () => props.value,
+  set: (val) => {
+    emit('input', val);
+  },
 });
 
 const { collection, field, primaryKey, defaultLanguage, userLanguage } = toRefs(props);
@@ -131,191 +131,191 @@ const firstLang = ref<string>();
 const secondLang = ref<string>();
 
 watch(splitView, (splitViewEnabled) => {
-	const lang = languageOptions.value;
+  const lang = languageOptions.value;
 
-	if (splitViewEnabled && secondLang.value === firstLang.value) {
-		secondLang.value = lang[0].value === firstLang.value ? lang[1].value : lang[0].value;
-	}
+  if (splitViewEnabled && secondLang.value === firstLang.value) {
+    secondLang.value = lang[0].value === firstLang.value ? lang[1].value : lang[0].value;
+  }
 });
 
 const { languageOptions } = useLanguages();
 
 const fields = computed(() => {
-	if (!relationInfo.value) return [];
-	return fieldsStore.getFieldsForCollection(relationInfo.value.junctionCollection.collection);
+  if (!relationInfo.value) return [];
+  return fieldsStore.getFieldsForCollection(relationInfo.value.junctionCollection.collection);
 });
 
 const query = ref<RelationQueryMultiple>({
-	fields: ['*'],
-	limit: -1,
-	page: 1,
+  fields: ['*'],
+  limit: -1,
+  page: 1,
 });
 
 const { create, update, displayItems, loading, fetchedItems, getItemEdits } = useRelationMultiple(
-	value,
-	query,
-	relationInfo,
-	primaryKey
+  value,
+  query,
+  relationInfo,
+  primaryKey
 );
 
 const firstItem = computed(() => {
-	const item = getItemWithLang(displayItems.value, firstLang.value);
-	if (item === undefined) return undefined;
+  const item = getItemWithLang(displayItems.value, firstLang.value);
+  if (item === undefined) return undefined;
 
-	return getItemEdits(item);
+  return getItemEdits(item);
 });
 
 const secondItem = computed(() => {
-	const item = getItemWithLang(displayItems.value, secondLang.value);
-	if (item === undefined) return undefined;
+  const item = getItemWithLang(displayItems.value, secondLang.value);
+  if (item === undefined) return undefined;
 
-	return getItemEdits(item);
+  return getItemEdits(item);
 });
 
 const firstItemInitial = computed(() => getItemWithLang(fetchedItems.value, firstLang.value));
 const secondItemInitial = computed(() => getItemWithLang(fetchedItems.value, secondLang.value));
 
 function getItemWithLang<T extends Record<string, any>>(items: T[], lang: string | undefined) {
-	const langField = relationInfo.value?.junctionField.field;
-	const relatedPKField = relationInfo.value?.relatedPrimaryKeyField.field;
-	if (!langField || !relatedPKField || !lang) return;
+  const langField = relationInfo.value?.junctionField.field;
+  const relatedPKField = relationInfo.value?.relatedPrimaryKeyField.field;
+  if (!langField || !relatedPKField || !lang) return;
 
-	return items.find((item) => item?.[langField]?.[relatedPKField] === lang);
+  return items.find((item) => item?.[langField]?.[relatedPKField] === lang);
 }
 
 function updateValue(item: DisplayItem, lang: string | undefined) {
-	const info = relationInfo.value;
-	if (!info) return;
+  const info = relationInfo.value;
+  if (!info) return;
 
-	const itemInfo = getItemWithLang(displayItems.value, lang);
+  const itemInfo = getItemWithLang(displayItems.value, lang);
 
-	if (itemInfo) {
-		const itemUpdates = {
-			...item,
-			[info.junctionField.field]: {
-				[info.relatedPrimaryKeyField.field]: lang,
-			},
-			$type: itemInfo?.$type,
-			$index: itemInfo?.$index,
-			$edits: itemInfo?.$edits,
-		};
+  if (itemInfo) {
+    const itemUpdates = {
+      ...item,
+      [info.junctionField.field]: {
+        [info.relatedPrimaryKeyField.field]: lang,
+      },
+      $type: itemInfo?.$type,
+      $index: itemInfo?.$index,
+      $edits: itemInfo?.$edits,
+    };
 
-		if (itemInfo[info.junctionPrimaryKeyField.field] !== undefined) {
-			itemUpdates[info.junctionPrimaryKeyField.field] = itemInfo[info.junctionPrimaryKeyField.field];
-		} else if (primaryKey.value !== '+') {
-			itemUpdates[info.reverseJunctionField.field] = primaryKey.value;
-		}
+    if (itemInfo[info.junctionPrimaryKeyField.field] !== undefined) {
+      itemUpdates[info.junctionPrimaryKeyField.field] = itemInfo[info.junctionPrimaryKeyField.field];
+    } else if (primaryKey.value !== '+') {
+      itemUpdates[info.reverseJunctionField.field] = primaryKey.value;
+    }
 
-		update(itemUpdates);
-	} else {
-		create({
-			...item,
-			[info.junctionField.field]: {
-				[info.relatedPrimaryKeyField.field]: lang,
-			},
-		});
-	}
+    update(itemUpdates);
+  } else {
+    create({
+      ...item,
+      [info.junctionField.field]: {
+        [info.relatedPrimaryKeyField.field]: lang,
+      },
+    });
+  }
 }
 
 const splitViewAvailable = computed(() => {
-	return width.value > 960 && languageOptions.value.length > 1;
+  return width.value > 960 && languageOptions.value.length > 1;
 });
 
 const splitViewEnabled = computed(() => {
-	return splitViewAvailable.value && splitView.value;
+  return splitViewAvailable.value && splitView.value;
 });
 
 const showLanguageSelect = computed(() => {
-	return languageOptions.value.length > 1;
+  return languageOptions.value.length > 1;
 });
 
 function useLanguages() {
-	const languages = ref<Record<string, any>[]>([]);
-	const loading = ref(false);
-	const error = ref<any>(null);
+  const languages = ref<Record<string, any>[]>([]);
+  const loading = ref(false);
+  const error = ref<any>(null);
 
-	watch(relationInfo, fetchLanguages, { immediate: true });
+  watch(relationInfo, fetchLanguages, { immediate: true });
 
-	const languageOptions = computed(() => {
-		const langField = relationInfo.value?.junctionField.field;
+  const languageOptions = computed(() => {
+    const langField = relationInfo.value?.junctionField.field;
 
-		if (!langField) return [];
+    if (!langField) return [];
 
-		const writableFields = fields.value.filter(
-			(field) => field.type !== 'alias' && field.meta?.hidden === false && field.meta.readonly === false
-		);
+    const writableFields = fields.value.filter(
+      (field) => field.type !== 'alias' && field.meta?.hidden === false && field.meta.readonly === false
+    );
 
-		const totalFields = writableFields.length;
+    const totalFields = writableFields.length;
 
-		return languages.value.map((language) => {
-			const info = relationInfo.value;
-			if (!info) return language;
+    return languages.value.map((language) => {
+      const info = relationInfo.value;
+      if (!info) return language;
 
-			const langCode = language[info.relatedPrimaryKeyField.field];
+      const langCode = language[info.relatedPrimaryKeyField.field];
 
-			const edits = getItemWithLang(displayItems.value, langCode);
+      const edits = getItemWithLang(displayItems.value, langCode);
 
-			const filledFields = writableFields.filter((field) => !isNil((edits ?? {})[field.field])).length;
+      const filledFields = writableFields.filter((field) => !isNil((edits ?? {})[field.field])).length;
 
-			return {
-				text: language[props.languageField ?? relationInfo.value.relatedPrimaryKeyField.field],
-				direction: props.languageDirectionField ? language[props.languageDirectionField] : undefined,
-				value: langCode,
-				edited: edits?.$type !== undefined,
-				progress: Math.round((filledFields / totalFields) * 100),
-				max: totalFields,
-				current: filledFields,
-			};
-		});
-	});
+      return {
+        text: language[props.languageField ?? relationInfo.value.relatedPrimaryKeyField.field],
+        direction: props.languageDirectionField ? language[props.languageDirectionField] : undefined,
+        value: langCode,
+        edited: edits?.$type !== undefined,
+        progress: Math.round((filledFields / totalFields) * 100),
+        max: totalFields,
+        current: filledFields,
+      };
+    });
+  });
 
-	return { languageOptions, loading, error };
+  return { languageOptions, loading, error };
 
-	async function fetchLanguages() {
-		if (!relationInfo.value) return;
+  async function fetchLanguages() {
+    if (!relationInfo.value) return;
 
-		const fields = new Set<string>();
+    const fields = new Set<string>();
 
-		if (props.languageField !== null) {
-			fields.add(props.languageField);
-		}
+    if (props.languageField !== null) {
+      fields.add(props.languageField);
+    }
 
-		if (props.languageDirectionField !== null) {
-			fields.add(props.languageDirectionField);
-		}
+    if (props.languageDirectionField !== null) {
+      fields.add(props.languageDirectionField);
+    }
 
-		const pkField = relationInfo.value.relatedPrimaryKeyField.field;
+    const pkField = relationInfo.value.relatedPrimaryKeyField.field;
 
-		fields.add(pkField);
+    fields.add(pkField);
 
-		loading.value = true;
+    loading.value = true;
 
-		try {
-			const response = await api.get<any>(`/items/${relationInfo.value.relatedCollection.collection}`, {
-				params: {
-					fields: Array.from(fields),
-					limit: -1,
-					sort: props.languageField ?? pkField,
-				},
-			});
+    try {
+      const response = await api.get<any>(`/items/${relationInfo.value.relatedCollection.collection}`, {
+        params: {
+          fields: Array.from(fields),
+          limit: -1,
+          sort: props.languageField ?? pkField,
+        },
+      });
 
-			languages.value = response.data.data ? toArray(response.data.data) : [];
+      languages.value = response.data.data ? toArray(response.data.data) : [];
 
-			if (!firstLang.value) {
-				const userLocale = userLanguage.value ? locale.value : defaultLanguage.value;
-				const lang = languages.value.find((lang) => lang[pkField] === userLocale) || languages.value[0];
-				firstLang.value = lang?.[pkField];
-			}
+      if (!firstLang.value) {
+        const userLocale = userLanguage.value ? locale.value : defaultLanguage.value;
+        const lang = languages.value.find((lang) => lang[pkField] === userLocale) || languages.value[0];
+        firstLang.value = lang?.[pkField];
+      }
 
-			if (!secondLang.value) {
-				secondLang.value = languages.value[1]?.[pkField];
-			}
-		} catch (err: any) {
-			unexpectedError(err);
-		} finally {
-			loading.value = false;
-		}
-	}
+      if (!secondLang.value) {
+        secondLang.value = languages.value[1]?.[pkField];
+      }
+    } catch (err: any) {
+      unexpectedError(err);
+    } finally {
+      loading.value = false;
+    }
+  }
 }
 
 const { junctionPerms } = useRelationPermissionsM2M(relationInfo);
@@ -324,81 +324,81 @@ const createAllowed = computed(() => junctionPerms.value.create);
 const updateAllowed = computed(() => junctionPerms.value.update);
 
 const firstItemNew = computed(
-	() => relationInfo.value && firstItemInitial.value?.[relationInfo.value.junctionPrimaryKeyField.field] === undefined
+  () => relationInfo.value && firstItemInitial.value?.[relationInfo.value.junctionPrimaryKeyField.field] === undefined
 );
 
 const secondItemNew = computed(
-	() => relationInfo.value && secondItemInitial.value?.[relationInfo.value.junctionPrimaryKeyField.field] === undefined
+  () => relationInfo.value && secondItemInitial.value?.[relationInfo.value.junctionPrimaryKeyField.field] === undefined
 );
 
 const firstChangesAllowed = computed(() => {
-	if (firstItemNew.value) {
-		return updateAllowed.value;
-	}
+  if (firstItemNew.value) {
+    return updateAllowed.value;
+  }
 
-	return createAllowed.value;
+  return createAllowed.value;
 });
 
 const secondChangesAllowed = computed(() => {
-	if (secondItemNew.value) {
-		return updateAllowed.value;
-	}
+  if (secondItemNew.value) {
+    return updateAllowed.value;
+  }
 
-	return createAllowed.value;
+  return createAllowed.value;
 });
 
 const firstFields = computed(() => {
-	let fieldsWithPerms = cloneDeep(fields.value);
-	if (!relationInfo.value) return fieldsWithPerms;
+  let fieldsWithPerms = cloneDeep(fields.value);
+  if (!relationInfo.value) return fieldsWithPerms;
 
-	const permissions = permissionsStore.getPermissionsForUser(
-		relationInfo.value.junctionCollection.collection,
-		firstItemNew.value ? 'create' : 'update'
-	);
+  const permissions = permissionsStore.getPermissionsForUser(
+    relationInfo.value.junctionCollection.collection,
+    firstItemNew.value ? 'create' : 'update'
+  );
 
-	if (!permissions) return fieldsWithPerms;
+  if (!permissions) return fieldsWithPerms;
 
-	if (permissions.fields?.includes('*') === false) {
-		fieldsWithPerms = fieldsWithPerms.map((field) => {
-			if (permissions.fields?.includes(field.field) === false) {
-				field.meta = {
-					...(field.meta || {}),
-					readonly: true,
-				} as any;
-			}
+  if (permissions.fields?.includes('*') === false) {
+    fieldsWithPerms = fieldsWithPerms.map((field) => {
+      if (permissions.fields?.includes(field.field) === false) {
+        field.meta = {
+          ...(field.meta || {}),
+          readonly: true,
+        } as any;
+      }
 
-			return field;
-		});
-	}
+      return field;
+    });
+  }
 
-	return fieldsWithPerms;
+  return fieldsWithPerms;
 });
 
 const secondFields = computed(() => {
-	let fieldsWithPerms = cloneDeep(fields.value);
-	if (!relationInfo.value) return fieldsWithPerms;
+  let fieldsWithPerms = cloneDeep(fields.value);
+  if (!relationInfo.value) return fieldsWithPerms;
 
-	const permissions = permissionsStore.getPermissionsForUser(
-		relationInfo.value.junctionCollection.collection,
-		secondItemNew.value ? 'create' : 'update'
-	);
+  const permissions = permissionsStore.getPermissionsForUser(
+    relationInfo.value.junctionCollection.collection,
+    secondItemNew.value ? 'create' : 'update'
+  );
 
-	if (!permissions) return fieldsWithPerms;
+  if (!permissions) return fieldsWithPerms;
 
-	if (permissions.fields?.includes('*') === false) {
-		fieldsWithPerms = fieldsWithPerms.map((field) => {
-			if (permissions.fields?.includes(field.field) === false) {
-				field.meta = {
-					...(field.meta || {}),
-					readonly: true,
-				} as any;
-			}
+  if (permissions.fields?.includes('*') === false) {
+    fieldsWithPerms = fieldsWithPerms.map((field) => {
+      if (permissions.fields?.includes(field.field) === false) {
+        field.meta = {
+          ...(field.meta || {}),
+          readonly: true,
+        } as any;
+      }
 
-			return field;
-		});
-	}
+      return field;
+    });
+  }
 
-	return fieldsWithPerms;
+  return fieldsWithPerms;
 });
 </script>
 
@@ -406,39 +406,39 @@ const secondFields = computed(() => {
 @import '@/styles/mixins/form-grid';
 
 .translations {
-	@include form-grid;
+  @include form-grid;
 
-	.v-form {
-		--form-vertical-gap: 32px;
-		--v-chip-color: var(--primary);
-		--v-chip-background-color: var(--primary-alt);
+  .v-form {
+    --form-vertical-gap: 32px;
+    --v-chip-color: var(--primary);
+    --v-chip-background-color: var(--primary-alt);
 
-		margin-top: 32px;
-	}
+    margin-top: 32px;
+  }
 
-	.primary {
-		.v-divider {
-			--v-divider-color: var(--primary-50);
-		}
-	}
+  .primary {
+    .v-divider {
+      --v-divider-color: var(--primary-50);
+    }
+  }
 
-	.secondary {
-		.v-form {
-			--primary: var(--secondary);
-			--v-chip-color: var(--secondary);
-			--v-chip-background-color: var(--secondary-alt);
-		}
+  .secondary {
+    .v-form {
+      --primary: var(--secondary);
+      --v-chip-color: var(--secondary);
+      --v-chip-background-color: var(--secondary-alt);
+    }
 
-		.v-divider {
-			--v-divider-color: var(--secondary-50);
-		}
-	}
+    .v-divider {
+      --v-divider-color: var(--secondary-50);
+    }
+  }
 
-	.primary,
-	.secondary {
-		.v-divider {
-			margin-top: var(--form-vertical-gap);
-		}
-	}
+  .primary,
+  .secondary {
+    .v-divider {
+      margin-top: var(--form-vertical-gap);
+    }
+  }
 }
 </style>

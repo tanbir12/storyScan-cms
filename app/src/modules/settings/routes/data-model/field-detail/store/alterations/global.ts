@@ -7,9 +7,9 @@ import { State, StateUpdates } from '../types';
  * for the other types
  */
 export function resetSchema(updates: StateUpdates, state: State) {
-	if (state.field.schema === undefined) {
-		set(updates, 'field.schema', {});
-	}
+  if (state.field.schema === undefined) {
+    set(updates, 'field.schema', {});
+  }
 }
 
 /**
@@ -18,14 +18,14 @@ export function resetSchema(updates: StateUpdates, state: State) {
  * the interface
  */
 export function setLocalTypeForInterface(updates: StateUpdates) {
-	if (!updates.field?.meta?.interface) return;
+  if (!updates.field?.meta?.interface) return;
 
-	const chosenInterface = useExtension('interface', updates.field.meta.interface);
+  const chosenInterface = useExtension('interface', updates.field.meta.interface);
 
-	if (!chosenInterface.value) return;
+  if (!chosenInterface.value) return;
 
-	const localType = chosenInterface.value?.localTypes?.[0] ?? 'standard';
-	set(updates, 'localType', localType);
+  const localType = chosenInterface.value?.localTypes?.[0] ?? 'standard';
+  set(updates, 'localType', localType);
 }
 
 /**
@@ -34,16 +34,16 @@ export function setLocalTypeForInterface(updates: StateUpdates) {
  * field etc.
  */
 export function setTypeForInterface(updates: StateUpdates, state: State) {
-	if (!updates.field?.meta?.interface) return;
+  if (!updates.field?.meta?.interface) return;
 
-	const chosenInterface = useExtension('interface', updates.field.meta.interface);
+  const chosenInterface = useExtension('interface', updates.field.meta.interface);
 
-	if (!chosenInterface.value) return updates;
+  if (!chosenInterface.value) return updates;
 
-	if (state.field.type && chosenInterface.value.types.includes(state.field.type)) return;
+  if (state.field.type && chosenInterface.value.types.includes(state.field.type)) return;
 
-	const defaultType = chosenInterface.value?.types[0];
-	set(updates, 'field.type', defaultType);
+  const defaultType = chosenInterface.value?.types[0];
+  set(updates, 'field.type', defaultType);
 }
 
 /**
@@ -51,29 +51,29 @@ export function setTypeForInterface(updates: StateUpdates, state: State) {
  * the local type is standard
  */
 export function setSpecialForLocalType(updates: StateUpdates) {
-	const localType = updates?.localType;
+  const localType = updates?.localType;
 
-	switch (localType) {
-		case 'o2m':
-		case 'm2m':
-		case 'm2a':
-		case 'm2o':
-		case 'translations':
-		case 'file':
-		case 'files':
-			set(updates, 'field.meta.special', [localType]);
-			break;
-		case 'presentation':
-			set(updates, 'field.meta.special', ['alias', 'no-data']);
-			break;
-		case 'group':
-			set(updates, 'field.meta.special', ['alias', 'no-data', 'group']);
-			break;
-	}
+  switch (localType) {
+    case 'o2m':
+    case 'm2m':
+    case 'm2a':
+    case 'm2o':
+    case 'translations':
+    case 'file':
+    case 'files':
+      set(updates, 'field.meta.special', [localType]);
+      break;
+    case 'presentation':
+      set(updates, 'field.meta.special', ['alias', 'no-data']);
+      break;
+    case 'group':
+      set(updates, 'field.meta.special', ['alias', 'no-data', 'group']);
+      break;
+  }
 }
 
 export function resetRelations(updates: StateUpdates) {
-	if (!updates.relations) updates.relations = {};
-	updates.relations.m2o = undefined;
-	updates.relations.o2m = undefined;
+  if (!updates.relations) updates.relations = {};
+  updates.relations.m2o = undefined;
+  updates.relations.o2m = undefined;
 }

@@ -4,63 +4,63 @@ import type { ResizeOptions, Sharp } from 'sharp';
 //
 // This is a literal, so we can use it to validate request parameters.
 export const TransformationMethods /*: readonly (keyof Sharp)[]*/ = [
-	// Output options
-	// https://sharp.pixelplumbing.com/api-output
-	'toFormat',
-	'jpeg',
-	'png',
-	'tiff',
-	'webp',
-	'avif',
+  // Output options
+  // https://sharp.pixelplumbing.com/api-output
+  'toFormat',
+  'jpeg',
+  'png',
+  'tiff',
+  'webp',
+  'avif',
 
-	// Resizing
-	// https://sharp.pixelplumbing.com/api-resize
-	'resize',
-	'extend',
-	'extract',
-	'trim',
+  // Resizing
+  // https://sharp.pixelplumbing.com/api-resize
+  'resize',
+  'extend',
+  'extract',
+  'trim',
 
-	// Image operations
-	// https://sharp.pixelplumbing.com/api-operation
-	'rotate',
-	'flip',
-	'flop',
-	'sharpen',
-	'median',
-	'blur',
-	'flatten',
-	'gamma',
-	'negate',
-	'normalise',
-	'normalize',
-	'clahe',
-	'convolve',
-	'threshold',
-	'linear',
-	'recomb',
-	'modulate',
+  // Image operations
+  // https://sharp.pixelplumbing.com/api-operation
+  'rotate',
+  'flip',
+  'flop',
+  'sharpen',
+  'median',
+  'blur',
+  'flatten',
+  'gamma',
+  'negate',
+  'normalise',
+  'normalize',
+  'clahe',
+  'convolve',
+  'threshold',
+  'linear',
+  'recomb',
+  'modulate',
 
-	// Color manipulation
-	// https://sharp.pixelplumbing.com/api-colour
-	'tint',
-	'greyscale',
-	'grayscale',
-	'toColorspace',
-	'toColourspace',
+  // Color manipulation
+  // https://sharp.pixelplumbing.com/api-colour
+  'tint',
+  'greyscale',
+  'grayscale',
+  'toColorspace',
+  'toColourspace',
 
-	// Channel manipulation
-	// https://sharp.pixelplumbing.com/api-channel
-	'removeAlpha',
-	'ensureAlpha',
-	'extractChannel',
-	'bandbool',
+  // Channel manipulation
+  // https://sharp.pixelplumbing.com/api-channel
+  'removeAlpha',
+  'ensureAlpha',
+  'extractChannel',
+  'bandbool',
 ] as const;
 
 // Helper types
 type AllowedSharpMethods = Pick<Sharp, (typeof TransformationMethods)[number]>;
 
 export type TransformationMap = {
-	[M in keyof AllowedSharpMethods]: readonly [M, ...Parameters<AllowedSharpMethods[M]>];
+  [M in keyof AllowedSharpMethods]: readonly [M, ...Parameters<AllowedSharpMethods[M]>];
 };
 
 export type Transformation = TransformationMap[keyof TransformationMap];
@@ -68,8 +68,8 @@ export type Transformation = TransformationMap[keyof TransformationMap];
 export type TransformationResize = Pick<ResizeOptions, 'width' | 'height' | 'fit' | 'withoutEnlargement'>;
 
 export type TransformationParams = {
-	key?: string;
-	transforms?: Transformation[];
-	format?: 'auto' | 'jpg' | 'jpeg' | 'png' | 'webp' | 'tiff' | 'avif';
-	quality?: number;
+  key?: string;
+  transforms?: Transformation[];
+  format?: 'auto' | 'jpg' | 'jpeg' | 'png' | 'webp' | 'tiff' | 'avif';
+  quality?: number;
 } & TransformationResize;

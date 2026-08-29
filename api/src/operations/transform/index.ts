@@ -1,13 +1,13 @@
 import { defineOperationApi, optionToObject } from '@wbce-d9/utils';
 
 type Options = {
-	json: string | Record<string, any>;
+  json: string | Record<string, any>;
 };
 
 export default defineOperationApi<Options>({
-	id: 'transform',
+  id: 'transform',
 
-	handler: ({ json }) => {
-		return optionToObject(json);
-	},
+  handler: ({ json }) => {
+    return optionToObject(json);
+  },
 });

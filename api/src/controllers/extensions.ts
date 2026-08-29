@@ -13,55 +13,55 @@ import { getMilliseconds } from '../utils/get-milliseconds.js';
 const router = Router();
 
 router.get(
-	'/:type',
-	asyncHandler(async (req, res, next) => {
-		const type = depluralize(req.params['type'] as Plural<string>);
+  '/:type',
+  asyncHandler(async (req, res, next) => {
+    const type = depluralize(req.params['type'] as Plural<string>);
 
-		if (!isIn(type, EXTENSION_TYPES)) {
-			throw new RouteNotFoundException(req.path);
-		}
+    if (!isIn(type, EXTENSION_TYPES)) {
+      throw new RouteNotFoundException(req.path);
+    }
 
-		const extensionManager = getExtensionManager();
+    const extensionManager = getExtensionManager();
 
-		const extensions = extensionManager.getExtensionsList(type);
+    const extensions = extensionManager.getExtensionsList(type);
 
-		res.locals['payload'] = {
-			data: extensions,
-		};
+    res.locals['payload'] = {
+      data: extensions,
+    };
 
-		return next();
-	}),
-	respond
+    return next();
+  }),
+  respond
 );
 
 router.get(
-	'/sources/:chunk',
-	asyncHandler(async (req, res) => {
-		const chunk = req.params['chunk'] as string;
-		const extensionManager = getExtensionManager();
+  '/sources/:chunk',
+  asyncHandler(async (req, res) => {
+    const chunk = req.params['chunk'] as string;
+    const extensionManager = getExtensionManager();
 
-		let source: string | null;
+    let source: string | null;
 
-		if (chunk === 'index.js') {
-			source = extensionManager.getAppExtensions();
-		} else {
-			source = extensionManager.getAppExtensionChunk(chunk);
-		}
+    if (chunk === 'index.js') {
+      source = extensionManager.getAppExtensions();
+    } else {
+      source = extensionManager.getAppExtensionChunk(chunk);
+    }
 
-		if (source === null) {
-			throw new RouteNotFoundException(req.path);
-		}
+    if (source === null) {
+      throw new RouteNotFoundException(req.path);
+    }
 
-		res.setHeader('Content-Type', 'application/javascript; charset=UTF-8');
+    res.setHeader('Content-Type', 'application/javascript; charset=UTF-8');
 
-		res.setHeader(
-			'Cache-Control',
-			getCacheControlHeader(req, getMilliseconds(env['EXTENSIONS_CACHE_TTL']), false, false)
-		);
+    res.setHeader(
+      'Cache-Control',
+      getCacheControlHeader(req, getMilliseconds(env['EXTENSIONS_CACHE_TTL']), false, false)
+    );
 
-		res.setHeader('Vary', 'Origin, Cache-Control');
-		res.end(source);
-	})
+    res.setHeader('Vary', 'Origin, Cache-Control');
+    res.end(source);
+  })
 );
 
 export default router;

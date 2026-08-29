@@ -7,32 +7,32 @@ import { generateJoi } from '@wbce-d9/utils';
  */
 
 export function filterItems(items: Record<string, any>[], filter: Query['filter']): Record<string, any>[] {
-	if (!filter) return items;
+  if (!filter) return items;
 
-	return items.filter((item) => {
-		return passesFilter(item, filter);
-	});
+  return items.filter((item) => {
+    return passesFilter(item, filter);
+  });
 
-	function passesFilter(item: Record<string, any>, filter: Query['filter']): boolean {
-		if (!filter || Object.keys(filter).length === 0) return true;
+  function passesFilter(item: Record<string, any>, filter: Query['filter']): boolean {
+    if (!filter || Object.keys(filter).length === 0) return true;
 
-		if (Object.keys(filter)[0] === '_and') {
-			const subfilter = Object.values(filter)[0] as Query['filter'][];
+    if (Object.keys(filter)[0] === '_and') {
+      const subfilter = Object.values(filter)[0] as Query['filter'][];
 
-			return subfilter.every((subFilter) => {
-				return passesFilter(item, subFilter);
-			});
-		} else if (Object.keys(filter)[0] === '_or') {
-			const subfilter = Object.values(filter)[0] as Query['filter'][];
+      return subfilter.every((subFilter) => {
+        return passesFilter(item, subFilter);
+      });
+    } else if (Object.keys(filter)[0] === '_or') {
+      const subfilter = Object.values(filter)[0] as Query['filter'][];
 
-			return subfilter.some((subFilter) => {
-				return passesFilter(item, subFilter);
-			});
-		} else {
-			const schema = generateJoi(filter as FieldFilter);
+      return subfilter.some((subFilter) => {
+        return passesFilter(item, subFilter);
+      });
+    } else {
+      const schema = generateJoi(filter as FieldFilter);
 
-			const { error } = schema.validate(item);
-			return error === undefined;
-		}
-	}
+      const { error } = schema.validate(item);
+      return error === undefined;
+    }
+  }
 }

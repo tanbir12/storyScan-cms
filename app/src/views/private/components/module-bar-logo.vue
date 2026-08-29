@@ -1,21 +1,21 @@
 <template>
-	<component
-		:is="url ? 'a' : 'div'"
-		v-tooltip.right="urlTooltip"
-		:href="url"
-		:target="url ? '_blank' : undefined"
-		:rel="url ? 'noopener noreferrer' : undefined"
-		class="module-bar-logo"
-		:class="{ loading: showLoader }"
-	>
-		<template v-if="customLogoPath">
-			<transition name="fade">
-				<v-progress-linear v-if="showLoader" indeterminate rounded @animationiteration="stopSpinnerIfQueueIsEmpty" />
-			</transition>
-			<img class="custom-logo" :src="customLogoPath" alt="Project Logo" />
-		</template>
-		<div v-else class="logo" :class="{ running: showLoader }" @animationiteration="stopSpinnerIfQueueIsEmpty" />
-	</component>
+  <component
+    :is="url ? 'a' : 'div'"
+    v-tooltip.right="urlTooltip"
+    :href="url"
+    :target="url ? '_blank' : undefined"
+    :rel="url ? 'noopener noreferrer' : undefined"
+    class="module-bar-logo"
+    :class="{ loading: showLoader }"
+  >
+    <template v-if="customLogoPath">
+      <transition name="fade">
+        <v-progress-linear v-if="showLoader" indeterminate rounded @animationiteration="stopSpinnerIfQueueIsEmpty" />
+      </transition>
+      <img class="custom-logo" :src="customLogoPath" alt="Project Logo" />
+    </template>
+    <div v-else class="logo" :class="{ running: showLoader }" @animationiteration="stopSpinnerIfQueueIsEmpty" />
+  </component>
 </template>
 
 <script lang="ts">
@@ -26,113 +26,113 @@ import { useI18n } from 'vue-i18n';
 import { getRootPath } from '@/utils/get-root-path';
 
 export default defineComponent({
-	setup() {
-		const { t } = useI18n();
+  setup() {
+    const { t } = useI18n();
 
-		const requestsStore = useRequestsStore();
-		const settingsStore = useSettingsStore();
+    const requestsStore = useRequestsStore();
+    const settingsStore = useSettingsStore();
 
-		const customLogoPath = computed<string | null>(() => {
-			if (settingsStore.settings === null) return null;
-			if (!settingsStore.settings?.project_logo) return null;
-			return `${getRootPath()}assets/${settingsStore.settings.project_logo}`;
-		});
+    const customLogoPath = computed<string | null>(() => {
+      if (settingsStore.settings === null) return null;
+      if (!settingsStore.settings?.project_logo) return null;
+      return `${getRootPath()}assets/${settingsStore.settings.project_logo}`;
+    });
 
-		const showLoader = ref(false);
+    const showLoader = ref(false);
 
-		const { queueHasItems } = toRefs(requestsStore);
+    const { queueHasItems } = toRefs(requestsStore);
 
-		watch(
-			() => queueHasItems.value,
-			(hasItems) => {
-				if (hasItems) showLoader.value = true;
-			}
-		);
+    watch(
+      () => queueHasItems.value,
+      (hasItems) => {
+        if (hasItems) showLoader.value = true;
+      }
+    );
 
-		const url = computed(() => settingsStore.settings?.project_url);
+    const url = computed(() => settingsStore.settings?.project_url);
 
-		const urlTooltip = computed(() => {
-			return settingsStore.settings?.project_url ? t('view_project') : false;
-		});
+    const urlTooltip = computed(() => {
+      return settingsStore.settings?.project_url ? t('view_project') : false;
+    });
 
-		return {
-			customLogoPath,
-			showLoader,
-			stopSpinnerIfQueueIsEmpty,
-			url,
-			urlTooltip,
-		};
+    return {
+      customLogoPath,
+      showLoader,
+      stopSpinnerIfQueueIsEmpty,
+      url,
+      urlTooltip,
+    };
 
-		function stopSpinnerIfQueueIsEmpty() {
-			if (queueHasItems.value === false) showLoader.value = false;
-		}
-	},
+    function stopSpinnerIfQueueIsEmpty() {
+      if (queueHasItems.value === false) showLoader.value = false;
+    }
+  },
 });
 </script>
 
 <style lang="scss" scoped>
 .module-bar-logo {
-	--v-progress-linear-height: 2px;
-	--v-progress-linear-color: var(--white);
-	--v-progress-linear-background-color: rgb(255 255 255 / 0.5);
+  --v-progress-linear-height: 2px;
+  --v-progress-linear-color: var(--white);
+  --v-progress-linear-background-color: rgb(255 255 255 / 0.5);
 
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 60px;
-	height: 60px;
-	padding: 12px;
-	background-color: var(--brand);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 12px;
+  background-color: var(--brand);
 
-	.v-progress-linear {
-		position: absolute;
-		right: 10px;
-		bottom: 5px;
-		left: 10px;
-		width: 40px;
-	}
+  .v-progress-linear {
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    left: 10px;
+    width: 40px;
+  }
 
-	.custom-logo {
-		display: block;
-		width: 40px;
-		height: 40px;
-		object-fit: contain;
-	}
+  .custom-logo {
+    display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
 
-	.logo {
-		position: absolute;
-		top: 12.5px;
-		left: 12.5px;
-		width: 35px;
-		height: 35px;
-		margin: 0 auto;
-		background-image: url('../../../assets/logo-loader.svg');
-		background-size: 35px 35px;
-		background-repeat: no-repeat;
-	}
+  .logo {
+    position: absolute;
+    top: 12.5px;
+    left: 12.5px;
+    width: 35px;
+    height: 35px;
+    margin: 0 auto;
+    background-image: url('../../../assets/logo-loader.svg');
+    background-size: 35px 35px;
+    background-repeat: no-repeat;
+  }
 
-	.running {
-		animation: 1s spin linear infinite;
-	}
+  .running {
+    animation: 1s spin linear infinite;
+  }
 }
 
 .fade-enter-active {
-	transition: opacity var(--slow) var(--transition);
+  transition: opacity var(--slow) var(--transition);
 }
 
 .fade-leave-active {
-	transition: opacity var(--medium) var(--transition);
+  transition: opacity var(--medium) var(--transition);
 }
 
 .fade-enter-from,
 .fade-leave-to {
-	opacity: 0;
+  opacity: 0;
 }
 
 @keyframes spin {
-	100% {
-		transform: rotate(360deg);
-	}
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>

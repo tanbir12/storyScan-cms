@@ -8,13 +8,13 @@ let mockResponse: Partial<Response>;
 const nextFunction = vi.fn();
 
 test('Wraps async middleware in Promise resolve that will catch rejects and pass them to the nextFn', async () => {
-	const err = new Error('testing');
+  const err = new Error('testing');
 
-	const middleware: RequestHandler = async (_req, _res, _next) => {
-		throw err;
-	};
+  const middleware: RequestHandler = async (_req, _res, _next) => {
+    throw err;
+  };
 
-	await asyncHandler(middleware)(mockRequest as Request, mockResponse as Response, nextFunction);
+  await asyncHandler(middleware)(mockRequest as Request, mockResponse as Response, nextFunction);
 
-	expect(nextFunction).toHaveBeenCalledWith(err);
+  expect(nextFunction).toHaveBeenCalledWith(err);
 });

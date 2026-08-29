@@ -7,51 +7,51 @@ import { idleTracker } from './idle';
 import { DEFAULT_AUTH_PROVIDER } from '@/constants';
 
 type LoginCredentials = {
-	identifier?: string;
-	email?: string;
-	password?: string;
-	otp?: string;
-	share?: string;
+  identifier?: string;
+  email?: string;
+  password?: string;
+  otp?: string;
+  share?: string;
 };
 
 type LoginParams = {
-	credentials: LoginCredentials;
-	provider?: string;
-	share?: boolean;
+  credentials: LoginCredentials;
+  provider?: string;
+  share?: boolean;
 };
 
 function getAuthEndpoint(provider?: string, share?: boolean) {
-	if (share) return '/shares/auth';
-	if (provider === DEFAULT_AUTH_PROVIDER) return '/auth/login';
-	return `/auth/login/${provider}`;
+  if (share) return '/shares/auth';
+  if (provider === DEFAULT_AUTH_PROVIDER) return '/auth/login';
+  return `/auth/login/${provider}`;
 }
 
 export async function login({ credentials, provider, share }: LoginParams): Promise<void> {
-	const appStore = useAppStore();
+  const appStore = useAppStore();
 
-	const response = await api.post<any>(getAuthEndpoint(provider, share), {
-		...credentials,
-		mode: 'cookie',
-	});
+  const response = await api.post<any>(getAuthEndpoint(provider, share), {
+    ...credentials,
+    mode: 'cookie',
+  });
 
-	const accessToken = response.data.data.access_token;
+  const accessToken = response.data.data.access_token;
 
-	// Add the header to the API handler for every request
-	api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+  // Add the header to the API handler for every request
+  api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
 
-	// Refresh the token 10 seconds before the access token expires. This means the user will stay
-	// logged in without any noticeable hiccups or delays
+  // Refresh the token 10 seconds before the access token expires. This means the user will stay
+  // logged in without any noticeable hiccups or delays
 
-	// setTimeout breaks with numbers bigger than 32bits. This ensures that we don't try refreshing
-	// for tokens that last > 24 days. Ref #4054
-	if (response.data.data.expires <= 2100000000) {
-		refreshTimeout = setTimeout(() => refresh(), response.data.data.expires - 10000);
-	}
+  // setTimeout breaks with numbers bigger than 32bits. This ensures that we don't try refreshing
+  // for tokens that last > 24 days. Ref #4054
+  if (response.data.data.expires <= 2100000000) {
+    refreshTimeout = setTimeout(() => refresh(), response.data.data.expires - 10000);
+  }
 
-	appStore.accessTokenExpiry = Date.now() + response.data.data.expires;
-	appStore.authenticated = true;
+  appStore.accessTokenExpiry = Date.now() + response.data.data.expires;
+  appStore.authenticated = true;
 
-	await hydrate();
+  await hydrate();
 }
 
 let refreshTimeout: any;
@@ -61,132 +61,132 @@ let firstRefresh = true;
 
 // Prevent the auto-refresh when the app isn't in use
 idleTracker.on('idle', () => {
-	clearTimeout(refreshTimeout);
-	idle = true;
+  clearTimeout(refreshTimeout);
+  idle = true;
 });
 
 idleTracker.on('hide', () => {
-	clearTimeout(refreshTimeout);
-	idle = true;
+  clearTimeout(refreshTimeout);
+  idle = true;
 });
 
 // Restart the autorefresh process when the app is used (again)
 idleTracker.on('active', () => {
-	if (idle === true) {
-		refresh();
-		idle = false;
-	}
+  if (idle === true) {
+    refresh();
+    idle = false;
+  }
 });
 
 idleTracker.on('show', () => {
-	if (idle === true) {
-		refresh();
-		idle = false;
-	}
+  if (idle === true) {
+    refresh();
+    idle = false;
+  }
 });
 
 export async function refresh({ navigate }: LogoutOptions = { navigate: true }): Promise<string | undefined> {
-	// Allow refresh during initial page load
-	if (firstRefresh) firstRefresh = false;
-	// Skip if not logged in
-	else if (!api.defaults.headers.common['Authorization']) return;
+  // Allow refresh during initial page load
+  if (firstRefresh) firstRefresh = false;
+  // Skip if not logged in
+  else if (!api.defaults.headers.common['Authorization']) return;
 
-	// Prevent concurrent refreshes
-	if (isRefreshing) return;
+  // Prevent concurrent refreshes
+  if (isRefreshing) return;
 
-	const appStore = useAppStore();
+  const appStore = useAppStore();
 
-	// Skip refresh if access token is still fresh
-	if (appStore.accessTokenExpiry && Date.now() < appStore.accessTokenExpiry - 10000) {
-		// Set a fresh timeout as it is cleared by idleTracker's idle or hide event
-		clearTimeout(refreshTimeout);
-		refreshTimeout = setTimeout(() => refresh(), appStore.accessTokenExpiry - 10000 - Date.now());
-		return;
-	}
+  // Skip refresh if access token is still fresh
+  if (appStore.accessTokenExpiry && Date.now() < appStore.accessTokenExpiry - 10000) {
+    // Set a fresh timeout as it is cleared by idleTracker's idle or hide event
+    clearTimeout(refreshTimeout);
+    refreshTimeout = setTimeout(() => refresh(), appStore.accessTokenExpiry - 10000 - Date.now());
+    return;
+  }
 
-	isRefreshing = true;
+  isRefreshing = true;
 
-	try {
-		const response = await api.post<any>('/auth/refresh', undefined, {
-			transformRequest(data, headers) {
-				// Remove Authorization header from request
-				headers.set('Authorization');
-				return data;
-			},
-		});
+  try {
+    const response = await api.post<any>('/auth/refresh', undefined, {
+      transformRequest(data, headers) {
+        // Remove Authorization header from request
+        headers.set('Authorization');
+        return data;
+      },
+    });
 
-		const accessToken = response.data.data.access_token;
+    const accessToken = response.data.data.access_token;
 
-		// Add the header to the API handler for every request
-		api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+    // Add the header to the API handler for every request
+    api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
 
-		// Refresh the token 10 seconds before the access token expires. This means the user will stay
-		// logged in without any notable hiccups or delays
-		clearTimeout(refreshTimeout);
+    // Refresh the token 10 seconds before the access token expires. This means the user will stay
+    // logged in without any notable hiccups or delays
+    clearTimeout(refreshTimeout);
 
-		// setTimeout breaks with numbers bigger than 32bits. This ensures that we don't try refreshing
-		// for tokens that last > 24 days. Ref #4054
-		if (response.data.data.expires <= 2100000000) {
-			refreshTimeout = setTimeout(() => refresh(), response.data.data.expires - 10000);
-		}
+    // setTimeout breaks with numbers bigger than 32bits. This ensures that we don't try refreshing
+    // for tokens that last > 24 days. Ref #4054
+    if (response.data.data.expires <= 2100000000) {
+      refreshTimeout = setTimeout(() => refresh(), response.data.data.expires - 10000);
+    }
 
-		appStore.accessTokenExpiry = Date.now() + response.data.data.expires;
-		appStore.authenticated = true;
+    appStore.accessTokenExpiry = Date.now() + response.data.data.expires;
+    appStore.authenticated = true;
 
-		return accessToken;
-	} catch (error: any) {
-		await logout({ navigate, reason: LogoutReason.SESSION_EXPIRED });
-	} finally {
-		isRefreshing = false;
-	}
+    return accessToken;
+  } catch (error: any) {
+    await logout({ navigate, reason: LogoutReason.SESSION_EXPIRED });
+  } finally {
+    isRefreshing = false;
+  }
 }
 
 export enum LogoutReason {
-	SIGN_OUT = 'SIGN_OUT',
-	SESSION_EXPIRED = 'SESSION_EXPIRED',
+  SIGN_OUT = 'SIGN_OUT',
+  SESSION_EXPIRED = 'SESSION_EXPIRED',
 }
 
 export type LogoutOptions = {
-	navigate?: boolean;
-	reason?: LogoutReason;
+  navigate?: boolean;
+  reason?: LogoutReason;
 };
 
 /**
  * Everything that should happen when someone logs out, or is logged out through an external factor
  */
 export async function logout(optionsRaw: LogoutOptions = {}): Promise<void> {
-	const appStore = useAppStore();
+  const appStore = useAppStore();
 
-	const defaultOptions: Required<LogoutOptions> = {
-		navigate: true,
-		reason: LogoutReason.SIGN_OUT,
-	};
+  const defaultOptions: Required<LogoutOptions> = {
+    navigate: true,
+    reason: LogoutReason.SIGN_OUT,
+  };
 
-	delete api.defaults.headers.common['Authorization'];
+  delete api.defaults.headers.common['Authorization'];
 
-	clearTimeout(refreshTimeout);
+  clearTimeout(refreshTimeout);
 
-	const options = { ...defaultOptions, ...optionsRaw };
+  const options = { ...defaultOptions, ...optionsRaw };
 
-	// Only if the user manually signed out should we kill the session by hitting the logout endpoint
-	if (options.reason === LogoutReason.SIGN_OUT) {
-		try {
-			await api.post(`/auth/logout`);
-		} catch {
-			// User already signed out
-		}
-	}
+  // Only if the user manually signed out should we kill the session by hitting the logout endpoint
+  if (options.reason === LogoutReason.SIGN_OUT) {
+    try {
+      await api.post(`/auth/logout`);
+    } catch {
+      // User already signed out
+    }
+  }
 
-	appStore.authenticated = false;
+  appStore.authenticated = false;
 
-	await dehydrate();
+  await dehydrate();
 
-	if (options.navigate === true) {
-		const location: RouteLocationRaw = {
-			path: `/login`,
-			query: { reason: options.reason },
-		};
+  if (options.navigate === true) {
+    const location: RouteLocationRaw = {
+      path: `/login`,
+      query: { reason: options.reason },
+    };
 
-		router.push(location);
-	}
+    router.push(location);
+  }
 }

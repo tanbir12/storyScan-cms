@@ -12,11 +12,11 @@ import { REGEX_BETWEEN_PARENS } from '@wbce-d9/constants';
  * ```
  */
 export function applyFunctionToColumnName(column: string): string {
-	if (column.includes('(') && column.includes(')')) {
-		const functionName = column.split('(')[0];
-		const columnName = column.match(REGEX_BETWEEN_PARENS)![1];
-		return `${columnName}_${functionName}`;
-	} else {
-		return column;
-	}
+  if (column.includes('(') && column.includes(')')) {
+    const functionName = column.split('(')[0];
+    const columnName = column.match(REGEX_BETWEEN_PARENS)![1];
+    return `${columnName}_${functionName}`;
+  } else {
+    return column;
+  }
 }

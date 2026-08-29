@@ -11,34 +11,34 @@
  * ```
  */
 export function getGroups(
-	precision: 'year' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second' | undefined,
-	dateField: string
+  precision: 'year' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second' | undefined,
+  dateField: string
 ) {
-	let groups: string[] = [];
+  let groups: string[] = [];
 
-	switch (precision ?? 'hour') {
-		case 'year':
-			groups = ['year'];
-			break;
-		case 'month':
-			groups = ['year', 'month'];
-			break;
-		case 'week':
-			groups = ['year', 'month', 'week'];
-			break;
-		case 'day':
-			groups = ['year', 'month', 'day'];
-			break;
-		case 'hour':
-			groups = ['year', 'month', 'day', 'hour'];
-			break;
-		case 'minute':
-			groups = ['year', 'month', 'day', 'hour', 'minute'];
-			break;
-		case 'second':
-			groups = ['year', 'month', 'day', 'hour', 'minute', 'second'];
-			break;
-	}
+  switch (precision ?? 'hour') {
+    case 'year':
+      groups = ['year'];
+      break;
+    case 'month':
+      groups = ['year', 'month'];
+      break;
+    case 'week':
+      groups = ['year', 'month', 'week'];
+      break;
+    case 'day':
+      groups = ['year', 'month', 'day'];
+      break;
+    case 'hour':
+      groups = ['year', 'month', 'day', 'hour'];
+      break;
+    case 'minute':
+      groups = ['year', 'month', 'day', 'hour', 'minute'];
+      break;
+    case 'second':
+      groups = ['year', 'month', 'day', 'hour', 'minute', 'second'];
+      break;
+  }
 
-	return groups.map((datePart) => `${datePart}(${dateField})`);
+  return groups.map((datePart) => `${datePart}(${dateField})`);
 }

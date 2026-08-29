@@ -5,39 +5,39 @@ import VRadio from './v-radio.vue';
 import { GlobalMountOptions } from '@vue/test-utils/dist/types';
 
 const global: GlobalMountOptions = {
-	stubs: ['v-icon'],
+  stubs: ['v-icon'],
 };
 
 test('Mount component', () => {
-	expect(VRadio).toBeTruthy();
+  expect(VRadio).toBeTruthy();
 
-	const wrapper = mount(VRadio, {
-		props: {
-			value: 'test',
-			label: 'My Label',
-		},
-		global,
-	});
+  const wrapper = mount(VRadio, {
+    props: {
+      value: 'test',
+      label: 'My Label',
+    },
+    global,
+  });
 
-	expect(wrapper.html()).toMatchSnapshot();
+  expect(wrapper.html()).toMatchSnapshot();
 });
 
 test('modelValue prop', async () => {
-	const wrapper = mount(VRadio, {
-		props: {
-			value: 'test',
-			modelValue: 'test',
-		},
-		global,
-	});
+  const wrapper = mount(VRadio, {
+    props: {
+      value: 'test',
+      modelValue: 'test',
+    },
+    global,
+  });
 
-	expect(wrapper.classes()).toContain('checked');
+  expect(wrapper.classes()).toContain('checked');
 
-	await wrapper.get('.label').trigger('click');
+  await wrapper.get('.label').trigger('click');
 
-	expect(wrapper.emitted()['update:modelValue'][0]).toEqual(['test']);
+  expect(wrapper.emitted()['update:modelValue'][0]).toEqual(['test']);
 
-	await wrapper.setProps({ modelValue: null });
+  await wrapper.setProps({ modelValue: null });
 
-	expect(wrapper.classes()).not.toContain('checked');
+  expect(wrapper.classes()).not.toContain('checked');
 });

@@ -14,12 +14,12 @@ import { FieldFunction } from '@wbce-d9/types';
  * ```
  */
 export function extractFieldFromFunction(fieldKey: string): { fn: FieldFunction | null; field: string } {
-	let functionName;
+  let functionName;
 
-	if (fieldKey.includes('(') && fieldKey.includes(')')) {
-		functionName = fieldKey.split('(')[0] as FieldFunction | undefined;
-		fieldKey = fieldKey.match(REGEX_BETWEEN_PARENS)![1];
-	}
+  if (fieldKey.includes('(') && fieldKey.includes(')')) {
+    functionName = fieldKey.split('(')[0] as FieldFunction | undefined;
+    fieldKey = fieldKey.match(REGEX_BETWEEN_PARENS)![1];
+  }
 
-	return { fn: functionName ?? null, field: fieldKey };
+  return { fn: functionName ?? null, field: fieldKey };
 }

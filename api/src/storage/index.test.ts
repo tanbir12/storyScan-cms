@@ -13,47 +13,47 @@ vi.mock('../utils/validate-env.js');
 let mockStorage: StorageManager;
 
 beforeEach(() => {
-	mockStorage = {} as StorageManager;
-	_cache.storage = null;
+  mockStorage = {} as StorageManager;
+  _cache.storage = null;
 
-	vi.mocked(StorageManager).mockImplementation(function () {
-		return mockStorage;
-	} as any);
+  vi.mocked(StorageManager).mockImplementation(function () {
+    return mockStorage;
+  } as any);
 });
 
 afterEach(() => {
-	vi.resetAllMocks();
+  vi.resetAllMocks();
 });
 
 test('Returns storage from cache immediately if cache has been filled', async () => {
-	_cache.storage = mockStorage;
-	expect(await getStorage());
+  _cache.storage = mockStorage;
+  expect(await getStorage());
 });
 
 test('Validates STORAGE_LOCATIONS to exist in env', async () => {
-	await getStorage();
-	expect(validateEnv).toHaveBeenCalledWith(['STORAGE_LOCATIONS']);
+  await getStorage();
+  expect(validateEnv).toHaveBeenCalledWith(['STORAGE_LOCATIONS']);
 });
 
 test('Creates new StorageManager instance in cache', async () => {
-	await getStorage();
-	expect(StorageManager).toHaveBeenCalledOnce();
-	expect(StorageManager).toHaveBeenCalledWith();
-	expect(_cache.storage).toBe(mockStorage);
+  await getStorage();
+  expect(StorageManager).toHaveBeenCalledOnce();
+  expect(StorageManager).toHaveBeenCalledWith();
+  expect(_cache.storage).toBe(mockStorage);
 });
 
 test('Registers drivers against cached storage manager', async () => {
-	await getStorage();
-	expect(registerDrivers).toHaveBeenCalledWith(_cache.storage);
+  await getStorage();
+  expect(registerDrivers).toHaveBeenCalledWith(_cache.storage);
 });
 
 test('Registers locations against cached storage manager', async () => {
-	await getStorage();
-	expect(registerLocations).toHaveBeenCalledWith(_cache.storage);
+  await getStorage();
+  expect(registerLocations).toHaveBeenCalledWith(_cache.storage);
 });
 
 test('Returns cached storage manager', async () => {
-	const storage = await getStorage();
-	expect(storage).toBe(_cache.storage);
-	expect(storage).toBe(mockStorage);
+  const storage = await getStorage();
+  expect(storage).toBe(_cache.storage);
+  expect(storage).toBe(mockStorage);
 });

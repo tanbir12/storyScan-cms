@@ -1,66 +1,66 @@
 {
-	"name": "@wbce-d9/utils",
-	"version": "10.0.1",
-	"type": "module",
-	"scripts": {
-		"build": "tsc --project browser/tsconfig.json && tsc --project node/tsconfig.json && tsc --project shared/tsconfig.json",
-		"dev": "concurrently \"tsc --watch --project browser/tsconfig.json\" \"tsc --watch --project node/tsconfig.json\" \"tsc --watch --project shared/tsconfig.json\"",
-		"test": "vitest --watch=false"
-	},
-	"description": "Utilities shared between the Directus packages",
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/LaWebcapsule/d9.git",
-		"directory": "packages/utils"
-	},
-	"funding": "https://github.com/LaWebcapsule/d9?sponsor=1",
-	"license": "GPL-3.0",
-	"author": "Rijk van Zanten <rijkvanzanten@me.com>",
-	"exports": {
-		".": {
-			"types": "./dist/shared/index.d.ts",
-			"import": "./dist/shared/index.js"
-		},
-		"./node": {
-			"types": "./dist/node/index.d.ts",
-			"import": "./dist/node/index.js"
-		},
-		"./browser": {
-			"types": "./dist/browser/index.d.ts",
-			"import": "./dist/browser/index.js"
-		},
-		"./package.json": "./package.json"
-	},
-	"main": "dist/shared/index.js",
-	"files": [
-		"dist",
-		"!**/*.test.{js,d.ts}"
-	],
-	"publishConfig": {
-		"access": "public"
-	},
-	"dependencies": {
-		"@wbce-d9/constants": "workspace:*",
-		"@wbce-d9/storage": "workspace:*",
-		"date-fns": "catalog:",
-		"fs-extra": "catalog:",
-		"joi": "catalog:",
-		"lodash-es": "catalog:",
-		"micromustache": "catalog:",
-		"vue": "catalog:",
-		"tmp": "0.2.7"
-	},
-	"devDependencies": {
-		"@wbce-d9/types": "workspace:*",
-		"@ngneat/falso": "catalog:",
-		"@types/fs-extra": "catalog:",
-		"@types/lodash-es": "catalog:",
-		"@types/node": "catalog:",
-		"@vitest/coverage-v8": "catalog:",
-		"@wbce-d9/tsconfig": "catalog:",
-		"typescript": "catalog:",
-		"vitest": "catalog:",
-		"@types/tmp": "0.2.3",
-		"concurrently": "8.0.1"
-	}
+  "name": "@wbce-d9/utils",
+  "version": "10.0.1",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --project browser/tsconfig.json && tsc --project node/tsconfig.json && tsc --project shared/tsconfig.json",
+    "dev": "concurrently \"tsc --watch --project browser/tsconfig.json\" \"tsc --watch --project node/tsconfig.json\" \"tsc --watch --project shared/tsconfig.json\"",
+    "test": "vitest --watch=false"
+  },
+  "description": "Utilities shared between the Directus packages",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LaWebcapsule/d9.git",
+    "directory": "packages/utils"
+  },
+  "funding": "https://github.com/LaWebcapsule/d9?sponsor=1",
+  "license": "GPL-3.0",
+  "author": "Rijk van Zanten <rijkvanzanten@me.com>",
+  "exports": {
+    ".": {
+      "types": "./dist/shared/index.d.ts",
+      "import": "./dist/shared/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "import": "./dist/node/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "dist/shared/index.js",
+  "files": [
+    "dist",
+    "!**/*.test.{js,d.ts}"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@wbce-d9/constants": "workspace:*",
+    "@wbce-d9/storage": "workspace:*",
+    "date-fns": "catalog:",
+    "fs-extra": "catalog:",
+    "joi": "catalog:",
+    "lodash-es": "catalog:",
+    "micromustache": "catalog:",
+    "vue": "catalog:",
+    "tmp": "0.2.7"
+  },
+  "devDependencies": {
+    "@wbce-d9/types": "workspace:*",
+    "@ngneat/falso": "catalog:",
+    "@types/fs-extra": "catalog:",
+    "@types/lodash-es": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "@wbce-d9/tsconfig": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@types/tmp": "0.2.3",
+    "concurrently": "8.0.1"
+  }
 }

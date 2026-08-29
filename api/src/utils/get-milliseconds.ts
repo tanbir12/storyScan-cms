@@ -5,9 +5,9 @@ import ms from 'ms';
  */
 export function getMilliseconds<T>(value: unknown, fallback?: T): number | T;
 export function getMilliseconds(value: unknown, fallback = undefined): number | undefined {
-	if ((typeof value !== 'string' && typeof value !== 'number') || value === '') {
-		return fallback;
-	}
+  if ((typeof value !== 'string' && typeof value !== 'number') || value === '') {
+    return fallback;
+  }
 
-	return ms(String(value)) ?? fallback;
+  return ms(String(value)) ?? fallback;
 }

@@ -3,60 +3,60 @@ import { omit } from 'lodash-es';
 import { getFlowManager } from '../../flows.js';
 
 type Options = {
-	flow: string;
-	payload?: Record<string, any> | Record<string, any>[] | string | null;
-	iterationMode?: 'serial' | 'batch' | 'parallel';
-	batchSize?: number;
+  flow: string;
+  payload?: Record<string, any> | Record<string, any>[] | string | null;
+  iterationMode?: 'serial' | 'batch' | 'parallel';
+  batchSize?: number;
 };
 
 export default defineOperationApi<Options>({
-	id: 'trigger',
+  id: 'trigger',
 
-	handler: async ({ flow, payload, iterationMode, batchSize }, context) => {
-		const flowManager = getFlowManager();
+  handler: async ({ flow, payload, iterationMode, batchSize }, context) => {
+    const flowManager = getFlowManager();
 
-		const payloadObject = optionToObject(payload) ?? null;
+    const payloadObject = optionToObject(payload) ?? null;
 
-		if (Array.isArray(payloadObject)) {
-			if (iterationMode === 'serial') {
-				const result = [];
+    if (Array.isArray(payloadObject)) {
+      if (iterationMode === 'serial') {
+        const result = [];
 
-				for (const payload of payloadObject) {
-					result.push(await flowManager.runOperationFlow(flow, payload, omit(context, 'data')));
-				}
+        for (const payload of payloadObject) {
+          result.push(await flowManager.runOperationFlow(flow, payload, omit(context, 'data')));
+        }
 
-				return result;
-			}
+        return result;
+      }
 
-			if (iterationMode === 'batch') {
-				const size = batchSize ?? 10;
+      if (iterationMode === 'batch') {
+        const size = batchSize ?? 10;
 
-				const result = [];
+        const result = [];
 
-				for (let i = 0; i < payloadObject.length; i += size) {
-					const batch = payloadObject.slice(i, i + size);
+        for (let i = 0; i < payloadObject.length; i += size) {
+          const batch = payloadObject.slice(i, i + size);
 
-					const batchResults = await Promise.all(
-						batch.map((payload) => {
-							return flowManager.runOperationFlow(flow, payload, omit(context, 'data'));
-						})
-					);
+          const batchResults = await Promise.all(
+            batch.map((payload) => {
+              return flowManager.runOperationFlow(flow, payload, omit(context, 'data'));
+            })
+          );
 
-					result.push(...batchResults);
-				}
+          result.push(...batchResults);
+        }
 
-				return result;
-			}
+        return result;
+      }
 
-			if (iterationMode === 'parallel' || !iterationMode) {
-				return await Promise.all(
-					payloadObject.map((payload) => {
-						return flowManager.runOperationFlow(flow, payload, omit(context, 'data'));
-					})
-				);
-			}
-		}
+      if (iterationMode === 'parallel' || !iterationMode) {
+        return await Promise.all(
+          payloadObject.map((payload) => {
+            return flowManager.runOperationFlow(flow, payload, omit(context, 'data'));
+          })
+        );
+      }
+    }
 
-		return await flowManager.runOperationFlow(flow, payloadObject, omit(context, 'data'));
-	},
+    return await flowManager.runOperationFlow(flow, payloadObject, omit(context, 'data'));
+  },
 });

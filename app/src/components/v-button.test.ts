@@ -13,37 +13,37 @@ let router: Router;
 let global: GlobalMountOptions;
 
 beforeEach(async () => {
-	router = generateRouter([
-		{
-			path: '/',
-			component: h('div', VButton),
-		},
-		{
-			path: '/test',
-			component: h('div', 'empty'),
-		},
-	]);
+  router = generateRouter([
+    {
+      path: '/',
+      component: h('div', VButton),
+    },
+    {
+      path: '/test',
+      component: h('div', 'empty'),
+    },
+  ]);
 
-	router.push('/');
-	await router.isReady();
+  router.push('/');
+  await router.isReady();
 
-	global = {
-		stubs: ['v-progress-circular'],
-		directives: {
-			focus: Focus,
-		},
-		plugins: [router],
-	};
+  global = {
+    stubs: ['v-progress-circular'],
+    directives: {
+      focus: Focus,
+    },
+    plugins: [router],
+  };
 });
 
 test('Mount component', () => {
-	expect(VButton).toBeTruthy();
+  expect(VButton).toBeTruthy();
 
-	const wrapper = mount(VButton, {
-		global,
-	});
+  const wrapper = mount(VButton, {
+    global,
+  });
 
-	expect(wrapper.html()).toMatchSnapshot();
+  expect(wrapper.html()).toMatchSnapshot();
 });
 
 // test('Click on link', async () => {

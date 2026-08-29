@@ -18,91 +18,91 @@ vi.mock('./validate-ip');
 vi.mock('../logger');
 
 let sample: {
-	config: InternalAxiosRequestConfig;
-	url: string;
-	hostname: string;
-	ip: string;
+  config: InternalAxiosRequestConfig;
+  url: string;
+  hostname: string;
+  ip: string;
 };
 
 beforeEach(() => {
-	sample = {
-		config: {} as InternalAxiosRequestConfig,
-		url: randUrl(),
-		hostname: randWord(),
-		ip: randIp(),
-	};
+  sample = {
+    config: {} as InternalAxiosRequestConfig,
+    url: randUrl(),
+    hostname: randWord(),
+    ip: randIp(),
+  };
 
-	vi.mocked(axios.getUri).mockReturnValue(sample.url);
+  vi.mocked(axios.getUri).mockReturnValue(sample.url);
 
-	vi.mocked(URL).mockImplementation(function () {
-		return { hostname: sample.hostname };
-	} as any);
+  vi.mocked(URL).mockImplementation(function () {
+    return { hostname: sample.hostname };
+  } as any);
 
-	vi.mocked(lookup).mockResolvedValue({ address: sample.ip } as LookupAddress);
-	vi.mocked(isIP).mockReturnValue(0);
+  vi.mocked(lookup).mockResolvedValue({ address: sample.ip } as LookupAddress);
+  vi.mocked(isIP).mockReturnValue(0);
 });
 
 afterEach(() => {
-	vi.resetAllMocks();
+  vi.resetAllMocks();
 });
 
 test('Uses axios getUri to get full URI', async () => {
-	await requestInterceptor(sample.config);
-	expect(axios.getUri).toHaveBeenCalledWith(sample.config);
+  await requestInterceptor(sample.config);
+  expect(axios.getUri).toHaveBeenCalledWith(sample.config);
 });
 
 test('Gets hostname using URL', async () => {
-	await requestInterceptor(sample.config);
-	expect(URL).toHaveBeenCalledWith(sample.url);
+  await requestInterceptor(sample.config);
+  expect(URL).toHaveBeenCalledWith(sample.url);
 });
 
 test('Checks if hostname is IP', async () => {
-	await requestInterceptor(sample.config);
-	expect(isIP).toHaveBeenCalledWith(sample.hostname);
+  await requestInterceptor(sample.config);
+  expect(isIP).toHaveBeenCalledWith(sample.hostname);
 });
 
 test('Looks up IP address using dns lookup if hostname is not an IP address', async () => {
-	await requestInterceptor(sample.config);
-	expect(lookup).toHaveBeenCalledWith(sample.hostname);
+  await requestInterceptor(sample.config);
+  expect(lookup).toHaveBeenCalledWith(sample.hostname);
 });
 
 test('Logs when the lookup throws an error', async () => {
-	const mockError = new Error();
-	vi.mocked(lookup).mockRejectedValue(mockError);
+  const mockError = new Error();
+  vi.mocked(lookup).mockRejectedValue(mockError);
 
-	try {
-		await requestInterceptor(sample.config);
-	} catch {
-		// Expect to error
-	} finally {
-		expect(logger.warn).toHaveBeenCalledWith(mockError, `Couldn't lookup the DNS for url "${sample.url}"`);
-	}
+  try {
+    await requestInterceptor(sample.config);
+  } catch {
+    // Expect to error
+  } finally {
+    expect(logger.warn).toHaveBeenCalledWith(mockError, `Couldn't lookup the DNS for url "${sample.url}"`);
+  }
 });
 
 test('Throws error when dns lookup fails', async () => {
-	const mockError = new Error();
-	vi.mocked(lookup).mockRejectedValue(mockError);
+  const mockError = new Error();
+  vi.mocked(lookup).mockRejectedValue(mockError);
 
-	try {
-		await requestInterceptor(sample.config);
-	} catch (err: any) {
-		expect(err).toBeInstanceOf(Error);
-		expect(err.message).toBe(`Requested URL "${sample.url}" resolves to a denied IP address`);
-	}
+  try {
+    await requestInterceptor(sample.config);
+  } catch (err: any) {
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toBe(`Requested URL "${sample.url}" resolves to a denied IP address`);
+  }
 });
 
 test('Validates IP', async () => {
-	await requestInterceptor(sample.config);
-	expect(validateIP).toHaveBeenCalledWith(sample.ip, sample.url);
+  await requestInterceptor(sample.config);
+  expect(validateIP).toHaveBeenCalledWith(sample.ip, sample.url);
 });
 
 test('Validates IP from hostname if URL hostname is IP', async () => {
-	vi.mocked(isIP).mockReturnValue(4);
-	await requestInterceptor(sample.config);
-	expect(validateIP).toHaveBeenCalledWith(sample.hostname, sample.url);
+  vi.mocked(isIP).mockReturnValue(4);
+  await requestInterceptor(sample.config);
+  expect(validateIP).toHaveBeenCalledWith(sample.hostname, sample.url);
 });
 
 test('Returns config unmodified', async () => {
-	const config = await requestInterceptor(sample.config);
-	expect(config).toBe(config);
+  const config = await requestInterceptor(sample.config);
+  expect(config).toBe(config);
 });

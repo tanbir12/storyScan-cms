@@ -1,16 +1,16 @@
 import type {
-	API_EXTENSION_TYPES,
-	APP_EXTENSION_TYPES,
-	BUNDLE_EXTENSION_TYPES,
-	EXTENSION_TYPES,
-	ExtensionManifest,
-	ExtensionOptions,
-	ExtensionOptionsBundleEntries,
-	ExtensionOptionsBundleEntry,
-	HYBRID_EXTENSION_TYPES,
-	LOCAL_TYPES,
-	NESTED_EXTENSION_TYPES,
-	SplitEntrypoint,
+  API_EXTENSION_TYPES,
+  APP_EXTENSION_TYPES,
+  BUNDLE_EXTENSION_TYPES,
+  EXTENSION_TYPES,
+  ExtensionManifest,
+  ExtensionOptions,
+  ExtensionOptionsBundleEntries,
+  ExtensionOptionsBundleEntry,
+  HYBRID_EXTENSION_TYPES,
+  LOCAL_TYPES,
+  NESTED_EXTENSION_TYPES,
+  SplitEntrypoint,
 } from '@wbce-d9/constants';
 import type { Knex } from 'knex';
 import type { Logger } from 'pino';
@@ -38,32 +38,32 @@ export type NestedExtensionType = (typeof NESTED_EXTENSION_TYPES)[number];
 export type SplitEntrypoint = z.infer<typeof SplitEntrypoint>;
 
 type ExtensionBase = {
-	path: string;
-	name: string;
-	version?: string;
-	host?: string;
-	local: boolean;
+  path: string;
+  name: string;
+  version?: string;
+  host?: string;
+  local: boolean;
 };
 
 export type AppExtension = ExtensionBase & {
-	type: AppExtensionType;
-	entrypoint: string;
+  type: AppExtensionType;
+  entrypoint: string;
 };
 
 export type ApiExtension = ExtensionBase & {
-	type: ApiExtensionType;
-	entrypoint: string;
+  type: ApiExtensionType;
+  entrypoint: string;
 };
 
 export type HybridExtension = ExtensionBase & {
-	type: HybridExtensionType;
-	entrypoint: SplitEntrypoint;
+  type: HybridExtensionType;
+  entrypoint: SplitEntrypoint;
 };
 
 export type BundleExtension = ExtensionBase & {
-	type: 'bundle';
-	entrypoint: SplitEntrypoint;
-	entries: { type: NestedExtensionType; name: string }[];
+  type: 'bundle';
+  entrypoint: SplitEntrypoint;
+  entries: { type: NestedExtensionType; name: string }[];
 };
 
 export type Extension = AppExtension | ApiExtension | HybridExtension | BundleExtension;
@@ -76,52 +76,52 @@ export type ExtensionOptionsBundleEntries = z.infer<typeof ExtensionOptionsBundl
 export type ExtensionManifest = z.infer<typeof ExtensionManifest>;
 
 export type AppExtensionConfigs = {
-	interfaces: InterfaceConfig[];
-	displays: DisplayConfig[];
-	layouts: LayoutConfig[];
-	modules: ModuleConfig[];
-	panels: PanelConfig[];
-	operations: OperationAppConfig[];
+  interfaces: InterfaceConfig[];
+  displays: DisplayConfig[];
+  layouts: LayoutConfig[];
+  modules: ModuleConfig[];
+  panels: PanelConfig[];
+  operations: OperationAppConfig[];
 };
 
 export type ApiExtensionContext = {
-	services: any;
-	exceptions: any;
-	database: Knex;
-	env: Record<string, any>;
-	logger: Logger;
-	getSchema: (options?: { accountability?: Accountability; database?: Knex }) => Promise<SchemaOverview>;
+  services: any;
+  exceptions: any;
+  database: Knex;
+  env: Record<string, any>;
+  logger: Logger;
+  getSchema: (options?: { accountability?: Accountability; database?: Knex }) => Promise<SchemaOverview>;
 };
 
 export type ExtensionOptionsContext = {
-	collection: string | undefined;
-	editing: string;
-	field: DeepPartial<Field>;
-	relations: {
-		m2o: DeepPartial<Relation> | undefined;
-		m2a?: DeepPartial<Relation> | undefined;
-		o2m: DeepPartial<Relation> | undefined;
-	};
-	collections: {
-		junction: DeepPartial<Collection & { fields: DeepPartial<Field>[] }> | undefined;
-		related: DeepPartial<Collection & { fields: DeepPartial<Field>[] }> | undefined;
-	};
-	fields: {
-		corresponding: DeepPartial<Field> | undefined;
-		junctionCurrent: DeepPartial<Field> | undefined;
-		junctionRelated: DeepPartial<Field> | undefined;
-		sort: DeepPartial<Field> | undefined;
-	};
+  collection: string | undefined;
+  editing: string;
+  field: DeepPartial<Field>;
+  relations: {
+    m2o: DeepPartial<Relation> | undefined;
+    m2a?: DeepPartial<Relation> | undefined;
+    o2m: DeepPartial<Relation> | undefined;
+  };
+  collections: {
+    junction: DeepPartial<Collection & { fields: DeepPartial<Field>[] }> | undefined;
+    related: DeepPartial<Collection & { fields: DeepPartial<Field>[] }> | undefined;
+  };
+  fields: {
+    corresponding: DeepPartial<Field> | undefined;
+    junctionCurrent: DeepPartial<Field> | undefined;
+    junctionRelated: DeepPartial<Field> | undefined;
+    sort: DeepPartial<Field> | undefined;
+  };
 
-	items: Record<string, Record<string, any>[]>;
+  items: Record<string, Record<string, any>[]>;
 
-	localType: (typeof LOCAL_TYPES)[number];
-	autoGenerateJunctionRelation: boolean;
-	saving: boolean;
+  localType: (typeof LOCAL_TYPES)[number];
+  autoGenerateJunctionRelation: boolean;
+  saving: boolean;
 };
 
 export type ExtensionInfo =
-	| Omit<AppExtension, 'entrypoint' | 'path'>
-	| Omit<ApiExtension, 'entrypoint' | 'path'>
-	| Omit<HybridExtension, 'entrypoint' | 'path'>
-	| Omit<BundleExtension, 'entrypoint' | 'path'>;
+  | Omit<AppExtension, 'entrypoint' | 'path'>
+  | Omit<ApiExtension, 'entrypoint' | 'path'>
+  | Omit<HybridExtension, 'entrypoint' | 'path'>
+  | Omit<BundleExtension, 'entrypoint' | 'path'>;

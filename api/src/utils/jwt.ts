@@ -3,31 +3,31 @@ import { InvalidTokenException, ServiceUnavailableException, TokenExpiredExcepti
 import type { DirectusTokenPayload } from '../types/index.js';
 
 export function verifyJWT(token: string, secret: string): Record<string, any> {
-	let payload;
+  let payload;
 
-	try {
-		payload = jwt.verify(token, secret, {
-			issuer: 'directus',
-		}) as Record<string, any>;
-	} catch (err) {
-		if (err instanceof jwt.TokenExpiredError) {
-			throw new TokenExpiredException();
-		} else if (err instanceof jwt.JsonWebTokenError) {
-			throw new InvalidTokenException('Token invalid.');
-		} else {
-			throw new ServiceUnavailableException(`Couldn't verify token.`, { service: 'jwt' });
-		}
-	}
+  try {
+    payload = jwt.verify(token, secret, {
+      issuer: 'directus',
+    }) as Record<string, any>;
+  } catch (err) {
+    if (err instanceof jwt.TokenExpiredError) {
+      throw new TokenExpiredException();
+    } else if (err instanceof jwt.JsonWebTokenError) {
+      throw new InvalidTokenException('Token invalid.');
+    } else {
+      throw new ServiceUnavailableException(`Couldn't verify token.`, { service: 'jwt' });
+    }
+  }
 
-	return payload;
+  return payload;
 }
 
 export function verifyAccessJWT(token: string, secret: string): DirectusTokenPayload {
-	const { id, role, app_access, admin_access, share, share_scope, session_id } = verifyJWT(token, secret);
+  const { id, role, app_access, admin_access, share, share_scope, session_id } = verifyJWT(token, secret);
 
-	if (role === undefined || app_access === undefined || admin_access === undefined || session_id === undefined) {
-		throw new InvalidTokenException('Invalid token payload.');
-	}
+  if (role === undefined || app_access === undefined || admin_access === undefined || session_id === undefined) {
+    throw new InvalidTokenException('Invalid token payload.');
+  }
 
-	return { id, role, app_access, admin_access, share, share_scope, session_id };
+  return { id, role, app_access, admin_access, share, share_scope, session_id };
 }

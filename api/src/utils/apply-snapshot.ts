@@ -9,17 +9,17 @@ import { getSnapshot } from './get-snapshot.js';
 import { getSnapshotDiff } from './get-snapshot-diff.js';
 
 export async function applySnapshot(
-	snapshot: Snapshot,
-	options?: { database?: Knex; schema?: SchemaOverview; current?: Snapshot; diff?: SnapshotDiff }
+  snapshot: Snapshot,
+  options?: { database?: Knex; schema?: SchemaOverview; current?: Snapshot; diff?: SnapshotDiff }
 ): Promise<void> {
-	const database = options?.database ?? getDatabase();
-	const schema = options?.schema ?? (await getSchema({ database, bypassCache: true }));
-	const { systemCache } = getCache();
+  const database = options?.database ?? getDatabase();
+  const schema = options?.schema ?? (await getSchema({ database, bypassCache: true }));
+  const { systemCache } = getCache();
 
-	const current = options?.current ?? (await getSnapshot({ database, schema }));
-	const snapshotDiff = options?.diff ?? getSnapshotDiff(current, snapshot);
+  const current = options?.current ?? (await getSnapshot({ database, schema }));
+  const snapshotDiff = options?.diff ?? getSnapshotDiff(current, snapshot);
 
-	await applyDiff(current, snapshotDiff, { database, schema });
+  await applyDiff(current, snapshotDiff, { database, schema });
 
-	await systemCache?.clear();
+  await systemCache?.clear();
 }

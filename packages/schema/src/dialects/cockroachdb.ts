@@ -7,34 +7,34 @@ import { stripQuotes } from '../utils/strip-quotes.js';
 import type { SchemaOverview } from '../types/overview.js';
 
 type RawTable = {
-	table_name: string;
-	table_schema: 'public' | string;
-	table_comment: string | null;
+  table_name: string;
+  table_schema: 'public' | string;
+  table_comment: string | null;
 };
 
 type RawColumn = {
-	name: string;
-	table: string;
-	schema: string;
-	data_type: string;
-	is_nullable: boolean;
-	generation_expression: null | string;
-	default_value: null | string;
-	is_generated: boolean;
-	max_length: null | number;
-	comment: null | string;
-	numeric_precision: null | number;
-	numeric_scale: null | number;
+  name: string;
+  table: string;
+  schema: string;
+  data_type: string;
+  is_nullable: boolean;
+  generation_expression: null | string;
+  default_value: null | string;
+  is_generated: boolean;
+  max_length: null | number;
+  comment: null | string;
+  numeric_precision: null | number;
+  numeric_scale: null | number;
 };
 
 type Constraint = {
-	type: 'f' | 'p' | 'u';
-	table: string;
-	column: string;
-	foreign_key_schema: null | string;
-	foreign_key_table: null | string;
-	foreign_key_column: null | string;
-	has_auto_increment: null | boolean;
+  type: 'f' | 'p' | 'u';
+  table: string;
+  column: string;
+  foreign_key_schema: null | string;
+  foreign_key_table: null | string;
+  foreign_key_column: null | string;
+  has_auto_increment: null | boolean;
 };
 
 /**
@@ -42,75 +42,75 @@ type Constraint = {
  * Eg `'example'::character varying` => `example`
  */
 export function parseDefaultValue(value: string | null) {
-	if (value === null) return null;
-	if (value.startsWith('nextval(')) return value;
+  if (value === null) return null;
+  if (value.startsWith('nextval(')) return value;
 
-	value = value.split('::')[0] ?? null;
+  value = value.split('::')[0] ?? null;
 
-	if (value?.trim().toLowerCase() === 'null') return null;
+  if (value?.trim().toLowerCase() === 'null') return null;
 
-	return stripQuotes(value);
+  return stripQuotes(value);
 }
 
 export default class CockroachDB implements SchemaInspector {
-	knex: Knex;
-	schema: string;
-	explodedSchema: string[];
+  knex: Knex;
+  schema: string;
+  explodedSchema: string[];
 
-	constructor(knex: Knex) {
-		this.knex = knex;
-		const config = knex.client.config;
+  constructor(knex: Knex) {
+    this.knex = knex;
+    const config = knex.client.config;
 
-		if (!config.searchPath) {
-			this.schema = 'public';
-			this.explodedSchema = [this.schema];
-		} else if (typeof config.searchPath === 'string') {
-			this.schema = config.searchPath;
-			this.explodedSchema = [config.searchPath];
-		} else {
-			this.schema = config.searchPath[0];
-			this.explodedSchema = config.searchPath;
-		}
-	}
+    if (!config.searchPath) {
+      this.schema = 'public';
+      this.explodedSchema = [this.schema];
+    } else if (typeof config.searchPath === 'string') {
+      this.schema = config.searchPath;
+      this.explodedSchema = [config.searchPath];
+    } else {
+      this.schema = config.searchPath[0];
+      this.explodedSchema = config.searchPath;
+    }
+  }
 
-	// CockroachDB specific
-	// ===============================================================================================
+  // CockroachDB specific
+  // ===============================================================================================
 
-	/**
-	 * Set the schema to be used in other methods
-	 */
-	withSchema(schema: string) {
-		this.schema = schema;
-		this.explodedSchema = [this.schema];
-		return this;
-	}
+  /**
+   * Set the schema to be used in other methods
+   */
+  withSchema(schema: string) {
+    this.schema = schema;
+    this.explodedSchema = [this.schema];
+    return this;
+  }
 
-	// Overview
-	// ===============================================================================================
+  // Overview
+  // ===============================================================================================
 
-	async overview(): Promise<SchemaOverview> {
-		type RawColumn = {
-			table_name: string;
-			column_name: string;
-			default_value: string | null;
-			data_type: string;
-			max_length: number | null;
-			is_identity: boolean;
-			is_nullable: boolean;
-			is_generated: boolean;
-		};
+  async overview(): Promise<SchemaOverview> {
+    type RawColumn = {
+      table_name: string;
+      column_name: string;
+      default_value: string | null;
+      data_type: string;
+      max_length: number | null;
+      is_identity: boolean;
+      is_nullable: boolean;
+      is_generated: boolean;
+    };
 
-		type RawGeometryColumn = {
-			table_name: string;
-			column_name: string;
-			data_type: string;
-		};
+    type RawGeometryColumn = {
+      table_name: string;
+      column_name: string;
+      data_type: string;
+    };
 
-		const [columnsResult, primaryKeysResult] = await Promise.all([
-			// Only select columns from BASE TABLEs to exclude views (Postgres views
-			// cannot have primary keys so they cannot be used)
-			this.knex.raw(
-				`
+    const [columnsResult, primaryKeysResult] = await Promise.all([
+      // Only select columns from BASE TABLEs to exclude views (Postgres views
+      // cannot have primary keys so they cannot be used)
+      this.knex.raw(
+        `
         SELECT c.table_name
           , c.column_name
           , c.column_default as default_value
@@ -127,11 +127,11 @@ export default class CockroachDB implements SchemaInspector {
           t.table_type = 'BASE TABLE'
           AND c.table_schema IN (?);
       `,
-				[this.explodedSchema.join(',')]
-			),
+        [this.explodedSchema.join(',')]
+      ),
 
-			this.knex.raw(
-				`
+      this.knex.raw(
+        `
         SELECT relname as table_name
           , pg_attribute.attname as column_name
         FROM pg_index
@@ -148,23 +148,23 @@ export default class CockroachDB implements SchemaInspector {
           AND indnatts = 1
 			 AND relkind != 'S'
       `,
-				[this.explodedSchema.join(',')]
-			),
-		]);
+        [this.explodedSchema.join(',')]
+      ),
+    ]);
 
-		const columns: RawColumn[] = columnsResult.rows;
-		const primaryKeys = primaryKeysResult.rows;
-		let geometryColumns: RawGeometryColumn[] = [];
+    const columns: RawColumn[] = columnsResult.rows;
+    const primaryKeys = primaryKeysResult.rows;
+    let geometryColumns: RawGeometryColumn[] = [];
 
-		// Before we fetch the available geometry types, we'll have to ensure PostGIS exists
-		// in the first place. If we don't, the transaction would error out due to the exception in
-		// SQL, which we can't catch in JS.
-		const hasPostGIS =
-			(await this.knex.raw(`SELECT oid FROM pg_proc WHERE proname = 'postgis_version'`)).rows.length > 0;
+    // Before we fetch the available geometry types, we'll have to ensure PostGIS exists
+    // in the first place. If we don't, the transaction would error out due to the exception in
+    // SQL, which we can't catch in JS.
+    const hasPostGIS =
+      (await this.knex.raw(`SELECT oid FROM pg_proc WHERE proname = 'postgis_version'`)).rows.length > 0;
 
-		if (hasPostGIS) {
-			const result = await this.knex.raw<{ rows: RawGeometryColumn[] }>(
-				`WITH geometries as (
+    if (hasPostGIS) {
+      const result = await this.knex.raw<{ rows: RawGeometryColumn[] }>(
+        `WITH geometries as (
 					select * from geometry_columns
 					union
 					select * from geography_columns
@@ -178,159 +178,159 @@ export default class CockroachDB implements SchemaInspector {
 					AND t.table_type = 'BASE TABLE'
 				WHERE f_table_schema in (?)
 				`,
-				[this.explodedSchema.join(',')]
-			);
+        [this.explodedSchema.join(',')]
+      );
 
-			geometryColumns = result.rows;
-		}
+      geometryColumns = result.rows;
+    }
 
-		const overview: SchemaOverview = {};
+    const overview: SchemaOverview = {};
 
-		for (const column of columns) {
-			if (column.is_identity || column.default_value?.startsWith('nextval(')) {
-				column.default_value = 'AUTO_INCREMENT';
-			} else {
-				column.default_value = parseDefaultValue(column.default_value);
-			}
+    for (const column of columns) {
+      if (column.is_identity || column.default_value?.startsWith('nextval(')) {
+        column.default_value = 'AUTO_INCREMENT';
+      } else {
+        column.default_value = parseDefaultValue(column.default_value);
+      }
 
-			if (column.table_name in overview === false) {
-				overview[column.table_name] = { columns: {}, primary: <any>undefined };
-			}
+      if (column.table_name in overview === false) {
+        overview[column.table_name] = { columns: {}, primary: <any>undefined };
+      }
 
-			if (['point', 'polygon'].includes(column.data_type)) {
-				column.data_type = 'unknown';
-			}
+      if (['point', 'polygon'].includes(column.data_type)) {
+        column.data_type = 'unknown';
+      }
 
-			overview[column.table_name]!.columns[column.column_name] = column;
-		}
+      overview[column.table_name]!.columns[column.column_name] = column;
+    }
 
-		for (const { table_name, column_name } of primaryKeys) {
-			overview[table_name]!.primary = column_name;
-		}
+    for (const { table_name, column_name } of primaryKeys) {
+      overview[table_name]!.primary = column_name;
+    }
 
-		for (const { table_name, column_name, data_type } of geometryColumns) {
-			overview[table_name]!.columns[column_name]!.data_type = data_type;
-		}
+    for (const { table_name, column_name, data_type } of geometryColumns) {
+      overview[table_name]!.columns[column_name]!.data_type = data_type;
+    }
 
-		return overview;
-	}
+    return overview;
+  }
 
-	// Tables
-	// ===============================================================================================
+  // Tables
+  // ===============================================================================================
 
-	/**
-	 * List all existing tables in the current schema/database
-	 */
-	async tables() {
-		const records = await this.knex
-			.select<{ tablename: string }[]>('tablename')
-			.from('pg_catalog.pg_tables')
-			.whereIn('schemaname', this.explodedSchema);
+  /**
+   * List all existing tables in the current schema/database
+   */
+  async tables() {
+    const records = await this.knex
+      .select<{ tablename: string }[]>('tablename')
+      .from('pg_catalog.pg_tables')
+      .whereIn('schemaname', this.explodedSchema);
 
-		return records.map(({ tablename }) => tablename);
-	}
+    return records.map(({ tablename }) => tablename);
+  }
 
-	/**
-	 * Get the table info for a given table. If table parameter is undefined, it will return all tables
-	 * in the current schema/database
-	 */
-	tableInfo(): Promise<Table[]>;
-	tableInfo(table: string): Promise<Table>;
-	async tableInfo(table?: string) {
-		const query = this.knex
-			.select(
-				'table_name',
-				'table_schema',
-				this.knex
-					.select(this.knex.raw('obj_description(oid)'))
-					.from('pg_class')
-					.where({ relkind: 'r' })
-					.andWhere({ relname: 'table_name' })
-					.as('table_comment')
-			)
-			.from('information_schema.tables')
-			.whereIn('table_schema', this.explodedSchema)
-			.andWhereRaw(`"table_catalog" = current_database()`)
-			.andWhere({ table_type: 'BASE TABLE' })
-			.orderBy('table_name', 'asc');
+  /**
+   * Get the table info for a given table. If table parameter is undefined, it will return all tables
+   * in the current schema/database
+   */
+  tableInfo(): Promise<Table[]>;
+  tableInfo(table: string): Promise<Table>;
+  async tableInfo(table?: string) {
+    const query = this.knex
+      .select(
+        'table_name',
+        'table_schema',
+        this.knex
+          .select(this.knex.raw('obj_description(oid)'))
+          .from('pg_class')
+          .where({ relkind: 'r' })
+          .andWhere({ relname: 'table_name' })
+          .as('table_comment')
+      )
+      .from('information_schema.tables')
+      .whereIn('table_schema', this.explodedSchema)
+      .andWhereRaw(`"table_catalog" = current_database()`)
+      .andWhere({ table_type: 'BASE TABLE' })
+      .orderBy('table_name', 'asc');
 
-		if (table) {
-			const rawTable: RawTable = await query.andWhere({ table_name: table }).limit(1).first();
+    if (table) {
+      const rawTable: RawTable = await query.andWhere({ table_name: table }).limit(1).first();
 
-			return {
-				name: rawTable.table_name,
-				schema: rawTable.table_schema,
-				comment: rawTable.table_comment,
-			} as Table;
-		}
+      return {
+        name: rawTable.table_name,
+        schema: rawTable.table_schema,
+        comment: rawTable.table_comment,
+      } as Table;
+    }
 
-		const records = await query;
+    const records = await query;
 
-		return records.map((rawTable: RawTable): Table => {
-			return {
-				name: rawTable.table_name,
-				schema: rawTable.table_schema,
-				comment: rawTable.table_comment,
-			};
-		});
-	}
+    return records.map((rawTable: RawTable): Table => {
+      return {
+        name: rawTable.table_name,
+        schema: rawTable.table_schema,
+        comment: rawTable.table_comment,
+      };
+    });
+  }
 
-	/**
-	 * Check if a table exists in the current schema/database
-	 */
-	async hasTable(table: string) {
-		const subquery = this.knex
-			.select()
-			.from('information_schema.tables')
-			.whereIn('table_schema', this.explodedSchema)
-			.andWhere({ table_name: table });
+  /**
+   * Check if a table exists in the current schema/database
+   */
+  async hasTable(table: string) {
+    const subquery = this.knex
+      .select()
+      .from('information_schema.tables')
+      .whereIn('table_schema', this.explodedSchema)
+      .andWhere({ table_name: table });
 
-		const record = await this.knex.select<{ exists: boolean }>(this.knex.raw('exists (?)', [subquery])).first();
-		return record?.exists || false;
-	}
+    const record = await this.knex.select<{ exists: boolean }>(this.knex.raw('exists (?)', [subquery])).first();
+    return record?.exists || false;
+  }
 
-	// Columns
-	// ===============================================================================================
+  // Columns
+  // ===============================================================================================
 
-	/**
-	 * Get all the available columns in the current schema/database. Can be filtered to a specific table
-	 */
-	async columns(table?: string) {
-		const query = this.knex
-			.select<{ table_name: string; column_name: string }[]>('table_name', 'column_name')
-			.from('information_schema.columns')
-			.whereIn('table_schema', this.explodedSchema);
+  /**
+   * Get all the available columns in the current schema/database. Can be filtered to a specific table
+   */
+  async columns(table?: string) {
+    const query = this.knex
+      .select<{ table_name: string; column_name: string }[]>('table_name', 'column_name')
+      .from('information_schema.columns')
+      .whereIn('table_schema', this.explodedSchema);
 
-		if (table) {
-			query.andWhere({ table_name: table });
-		}
+    if (table) {
+      query.andWhere({ table_name: table });
+    }
 
-		const records = await query;
+    const records = await query;
 
-		return records.map(({ table_name, column_name }) => ({
-			table: table_name,
-			column: column_name,
-		}));
-	}
+    return records.map(({ table_name, column_name }) => ({
+      table: table_name,
+      column: column_name,
+    }));
+  }
 
-	/**
-	 * Get the column info for all columns, columns in a given table, or a specific column.
-	 */
-	columnInfo(): Promise<Column[]>;
-	columnInfo(table: string): Promise<Column[]>;
-	columnInfo(table: string, column: string): Promise<Column>;
-	async columnInfo(table?: string, column?: string) {
-		const { knex } = this;
+  /**
+   * Get the column info for all columns, columns in a given table, or a specific column.
+   */
+  columnInfo(): Promise<Column[]>;
+  columnInfo(table: string): Promise<Column[]>;
+  columnInfo(table: string, column: string): Promise<Column>;
+  async columnInfo(table?: string, column?: string) {
+    const { knex } = this;
 
-		const bindings: any[] = [];
-		if (table) bindings.push(table);
-		if (column) bindings.push(column);
+    const bindings: any[] = [];
+    if (table) bindings.push(table);
+    if (column) bindings.push(column);
 
-		const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
+    const schemaIn = this.explodedSchema.map((schemaName) => `${this.knex.raw('?', [schemaName])}::regnamespace`);
 
-		const [columns, constraints] = await Promise.all([
-			knex.raw<{ rows: RawColumn[] }>(
-				`
+    const [columns, constraints] = await Promise.all([
+      knex.raw<{ rows: RawColumn[] }>(
+        `
          SELECT *, CASE WHEN res.is_generated THEN (
           SELECT
             generation_expression
@@ -391,10 +391,10 @@ export default class CockroachDB implements SchemaInspector {
            AND NOT att.attisdropped
          ORDER BY rel.relname, att.attnum) res;
        `,
-				bindings
-			),
-			knex.raw<{ rows: Constraint[] }>(
-				`
+        bindings
+      ),
+      knex.raw<{ rows: Constraint[] }>(
+        `
          SELECT
            con.contype AS type,
            rel.relname AS table,
@@ -414,135 +414,135 @@ export default class CockroachDB implements SchemaInspector {
            ${table ? 'AND rel.relname = ?' : ''}
            ${column ? 'AND att.attname = ?' : ''}
          `,
-				bindings
-			),
-		]);
+        bindings
+      ),
+    ]);
 
-		const parsedColumns: Column[] = columns.rows.map((col): Column => {
-			const constraintsForColumn = constraints.rows.filter(
-				(constraint) => constraint.table === col.table && constraint.column === col.name
-			);
+    const parsedColumns: Column[] = columns.rows.map((col): Column => {
+      const constraintsForColumn = constraints.rows.filter(
+        (constraint) => constraint.table === col.table && constraint.column === col.name
+      );
 
-			const foreignKeyConstraint = constraintsForColumn.find((constraint) => constraint.type === 'f');
+      const foreignKeyConstraint = constraintsForColumn.find((constraint) => constraint.type === 'f');
 
-			return {
-				...col,
-				is_unique: constraintsForColumn.some((constraint) => ['u', 'p'].includes(constraint.type)),
-				is_primary_key: constraintsForColumn.some((constraint) => constraint.type === 'p'),
-				has_auto_increment:
-					['integer', 'bigint'].includes(col.data_type) && (col.default_value?.startsWith('nextval(') ?? false),
-				default_value: parseDefaultValue(col.default_value),
-				foreign_key_schema: foreignKeyConstraint?.foreign_key_schema ?? null,
-				foreign_key_table: foreignKeyConstraint?.foreign_key_table ?? null,
-				foreign_key_column: foreignKeyConstraint?.foreign_key_column ?? null,
-			};
-		});
+      return {
+        ...col,
+        is_unique: constraintsForColumn.some((constraint) => ['u', 'p'].includes(constraint.type)),
+        is_primary_key: constraintsForColumn.some((constraint) => constraint.type === 'p'),
+        has_auto_increment:
+          ['integer', 'bigint'].includes(col.data_type) && (col.default_value?.startsWith('nextval(') ?? false),
+        default_value: parseDefaultValue(col.default_value),
+        foreign_key_schema: foreignKeyConstraint?.foreign_key_schema ?? null,
+        foreign_key_table: foreignKeyConstraint?.foreign_key_table ?? null,
+        foreign_key_column: foreignKeyConstraint?.foreign_key_column ?? null,
+      };
+    });
 
-		for (const column of parsedColumns) {
-			if (['point', 'polygon'].includes(column.data_type)) {
-				column.data_type = 'unknown';
-			}
-		}
+    for (const column of parsedColumns) {
+      if (['point', 'polygon'].includes(column.data_type)) {
+        column.data_type = 'unknown';
+      }
+    }
 
-		const hasPostGIS =
-			(await this.knex.raw(`SELECT oid FROM pg_proc WHERE proname = 'postgis_version'`)).rows.length > 0;
+    const hasPostGIS =
+      (await this.knex.raw(`SELECT oid FROM pg_proc WHERE proname = 'postgis_version'`)).rows.length > 0;
 
-		if (!hasPostGIS) {
-			if (table && column) return parsedColumns[0];
-			return parsedColumns;
-		}
+    if (!hasPostGIS) {
+      if (table && column) return parsedColumns[0];
+      return parsedColumns;
+    }
 
-		const query = this.knex
-			.with(
-				'geometries',
-				this.knex.raw(`
+    const query = this.knex
+      .with(
+        'geometries',
+        this.knex.raw(`
 				select * from geometry_columns
 				union
 				select * from geography_columns
 		`)
-			)
-			.select<Column[]>({
-				table: 'f_table_name',
-				name: 'f_geometry_column',
-				data_type: 'type',
-			})
-			.from('geometries')
-			.whereIn('f_table_schema', this.explodedSchema);
+      )
+      .select<Column[]>({
+        table: 'f_table_name',
+        name: 'f_geometry_column',
+        data_type: 'type',
+      })
+      .from('geometries')
+      .whereIn('f_table_schema', this.explodedSchema);
 
-		if (table) {
-			query.andWhere('f_table_name', table);
-		}
+    if (table) {
+      query.andWhere('f_table_name', table);
+    }
 
-		if (column) {
-			const parsedColumn = parsedColumns[0]!;
-			const geometry = await query.andWhere('f_geometry_column', column).first();
+    if (column) {
+      const parsedColumn = parsedColumns[0]!;
+      const geometry = await query.andWhere('f_geometry_column', column).first();
 
-			if (geometry) {
-				parsedColumn.data_type = geometry.data_type;
-			}
+      if (geometry) {
+        parsedColumn.data_type = geometry.data_type;
+      }
 
-			return parsedColumn;
-		}
+      return parsedColumn;
+    }
 
-		const geometries = await query;
+    const geometries = await query;
 
-		for (const column of parsedColumns) {
-			const geometry = geometries.find((geometry) => {
-				return column.name == geometry.name && column.table == geometry.table;
-			});
+    for (const column of parsedColumns) {
+      const geometry = geometries.find((geometry) => {
+        return column.name == geometry.name && column.table == geometry.table;
+      });
 
-			if (geometry) {
-				column.data_type = geometry.data_type;
-			}
-		}
+      if (geometry) {
+        column.data_type = geometry.data_type;
+      }
+    }
 
-		return parsedColumns;
-	}
+    return parsedColumns;
+  }
 
-	/**
-	 * Check if the given table contains the given column
-	 */
-	async hasColumn(table: string, column: string) {
-		const subquery = this.knex
-			.select()
-			.from('information_schema.columns')
-			.whereIn('table_schema', this.explodedSchema)
-			.andWhere({
-				table_name: table,
-				column_name: column,
-			});
+  /**
+   * Check if the given table contains the given column
+   */
+  async hasColumn(table: string, column: string) {
+    const subquery = this.knex
+      .select()
+      .from('information_schema.columns')
+      .whereIn('table_schema', this.explodedSchema)
+      .andWhere({
+        table_name: table,
+        column_name: column,
+      });
 
-		const record = await this.knex.select<{ exists: boolean }>(this.knex.raw('exists (?)', [subquery])).first();
-		return record?.exists || false;
-	}
+    const record = await this.knex.select<{ exists: boolean }>(this.knex.raw('exists (?)', [subquery])).first();
+    return record?.exists || false;
+  }
 
-	/**
-	 * Get the primary key column for the given table
-	 */
-	async primary(table: string): Promise<string> {
-		const result = await this.knex
-			.select('information_schema.key_column_usage.column_name')
-			.from('information_schema.key_column_usage')
-			.leftJoin(
-				'information_schema.table_constraints',
-				'information_schema.table_constraints.constraint_name',
-				'information_schema.key_column_usage.constraint_name'
-			)
-			.whereIn('information_schema.table_constraints.table_schema', this.explodedSchema)
-			.andWhere({
-				'information_schema.table_constraints.constraint_type': 'PRIMARY KEY',
-				'information_schema.table_constraints.table_name': table,
-			})
-			.first();
+  /**
+   * Get the primary key column for the given table
+   */
+  async primary(table: string): Promise<string> {
+    const result = await this.knex
+      .select('information_schema.key_column_usage.column_name')
+      .from('information_schema.key_column_usage')
+      .leftJoin(
+        'information_schema.table_constraints',
+        'information_schema.table_constraints.constraint_name',
+        'information_schema.key_column_usage.constraint_name'
+      )
+      .whereIn('information_schema.table_constraints.table_schema', this.explodedSchema)
+      .andWhere({
+        'information_schema.table_constraints.constraint_type': 'PRIMARY KEY',
+        'information_schema.table_constraints.table_name': table,
+      })
+      .first();
 
-		return result ? result.column_name : null;
-	}
+    return result ? result.column_name : null;
+  }
 
-	// Foreign Keys
-	// ===============================================================================================
+  // Foreign Keys
+  // ===============================================================================================
 
-	async foreignKeys(table?: string) {
-		const result = await this.knex.raw<{ rows: ForeignKey[] }>(`
+  async foreignKeys(table?: string) {
+    const result = await this.knex.raw<{ rows: ForeignKey[] }>(`
       SELECT
         c.conrelid::regclass::text AS "table",
         (
@@ -625,20 +625,20 @@ export default class CockroachDB implements SchemaInspector {
         c.contype = 'f';
     `);
 
-		const rowsWithoutQuotes = result.rows.map(stripRowQuotes);
+    const rowsWithoutQuotes = result.rows.map(stripRowQuotes);
 
-		if (table) {
-			return rowsWithoutQuotes.filter((row) => row.table === table);
-		}
+    if (table) {
+      return rowsWithoutQuotes.filter((row) => row.table === table);
+    }
 
-		return rowsWithoutQuotes;
+    return rowsWithoutQuotes;
 
-		function stripRowQuotes(row: ForeignKey): ForeignKey {
-			return Object.fromEntries(
-				Object.entries(row).map(([key, value]) => {
-					return [key, stripQuotes(value)];
-				})
-			) as ForeignKey;
-		}
-	}
+    function stripRowQuotes(row: ForeignKey): ForeignKey {
+      return Object.fromEntries(
+        Object.entries(row).map(([key, value]) => {
+          return [key, stripQuotes(value)];
+        })
+      ) as ForeignKey;
+    }
+  }
 }

@@ -18,36 +18,36 @@ import { functions } from './functions.js';
  * ```
  */
 export function injectFunctionResults(payload: Record<string, any>, filter: Filter) {
-	const newInput = cloneDeep(payload);
+  const newInput = cloneDeep(payload);
 
-	processFilterLevel(filter);
+  processFilterLevel(filter);
 
-	return newInput;
+  return newInput;
 
-	function processFilterLevel(filter: Filter, parentPath?: string) {
-		for (const [key, value] of Object.entries(filter)) {
-			const path = parentPath ? parentPath + '.' + key : key;
+  function processFilterLevel(filter: Filter, parentPath?: string) {
+    for (const [key, value] of Object.entries(filter)) {
+      const path = parentPath ? parentPath + '.' + key : key;
 
-			if (key.startsWith('_') === false && isPlainObject(value)) {
-				processFilterLevel(value, path);
-			}
+      if (key.startsWith('_') === false && isPlainObject(value)) {
+        processFilterLevel(value, path);
+      }
 
-			if (key.includes('(') && key.includes(')')) {
-				const functionName = key.split('(')[0] as FieldFunction;
-				const fieldKey = key.match(REGEX_BETWEEN_PARENS)?.[1];
-				if (!fieldKey || !functionName) continue;
-				const currentValuePath = parentPath ? parentPath + '.' + fieldKey : fieldKey;
-				const currentValue = get(newInput, currentValuePath);
+      if (key.includes('(') && key.includes(')')) {
+        const functionName = key.split('(')[0] as FieldFunction;
+        const fieldKey = key.match(REGEX_BETWEEN_PARENS)?.[1];
+        if (!fieldKey || !functionName) continue;
+        const currentValuePath = parentPath ? parentPath + '.' + fieldKey : fieldKey;
+        const currentValue = get(newInput, currentValuePath);
 
-				// TODO: check what to do for hours functions
-				if (functionName === 'count' && currentValue === undefined) {
-					// we are trying to apply a function on an object that is not present on the payload
-					// return an empty result
-					continue;
-				}
+        // TODO: check what to do for hours functions
+        if (functionName === 'count' && currentValue === undefined) {
+          // we are trying to apply a function on an object that is not present on the payload
+          // return an empty result
+          continue;
+        }
 
-				set(newInput, path, functions[functionName](currentValue));
-			}
-		}
-	}
+        set(newInput, path, functions[functionName](currentValue));
+      }
+    }
+  }
 }

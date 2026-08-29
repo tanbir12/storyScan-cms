@@ -7,58 +7,58 @@ import { useApi } from '@wbce-d9/composables';
 import { computed, Ref, ref, watch } from 'vue';
 
 export default function useDisplayItems(collection: Ref<string>, template: Ref<string>, ids: Ref<(string | number)[]>) {
-	const collectionsStore = useCollectionsStore();
-	const fieldStore = useFieldsStore();
-	const api = useApi();
+  const collectionsStore = useCollectionsStore();
+  const fieldStore = useFieldsStore();
+  const api = useApi();
 
-	const loading = ref(false);
-	const displayItems = ref([]);
+  const loading = ref(false);
+  const displayItems = ref([]);
 
-	const primaryKey = computed(() => fieldStore.getPrimaryKeyFieldForCollection(collection.value)?.field ?? '');
+  const primaryKey = computed(() => fieldStore.getPrimaryKeyFieldForCollection(collection.value)?.field ?? '');
 
-	const displayTemplate = computed(() => {
-		if (template.value) return template.value;
+  const displayTemplate = computed(() => {
+    if (template.value) return template.value;
 
-		const displayTemplate = collectionsStore.getCollection(collection.value)?.meta?.display_template;
+    const displayTemplate = collectionsStore.getCollection(collection.value)?.meta?.display_template;
 
-		return displayTemplate || `{{ ${primaryKey.value || 'id'} }}`;
-	});
+    return displayTemplate || `{{ ${primaryKey.value || 'id'} }}`;
+  });
 
-	const requiredFields = computed(() => {
-		if (!displayTemplate.value || !collection.value) return [];
-		return adjustFieldsForDisplays(getFieldsFromTemplate(displayTemplate.value), collection.value);
-	});
+  const requiredFields = computed(() => {
+    if (!displayTemplate.value || !collection.value) return [];
+    return adjustFieldsForDisplays(getFieldsFromTemplate(displayTemplate.value), collection.value);
+  });
 
-	watch(ids, getDisplayItems, { immediate: true });
+  watch(ids, getDisplayItems, { immediate: true });
 
-	return { displayItems, displayTemplate, loading, primaryKey };
+  return { displayItems, displayTemplate, loading, primaryKey };
 
-	async function getDisplayItems() {
-		if (!ids.value || ids.value.length === 0) {
-			displayItems.value = [];
-			return;
-		}
+  async function getDisplayItems() {
+    if (!ids.value || ids.value.length === 0) {
+      displayItems.value = [];
+      return;
+    }
 
-		if (!collection.value || !primaryKey.value) return;
+    if (!collection.value || !primaryKey.value) return;
 
-		const fields = new Set(requiredFields.value);
-		fields.add(primaryKey.value);
+    const fields = new Set(requiredFields.value);
+    fields.add(primaryKey.value);
 
-		try {
-			loading.value = true;
+    try {
+      loading.value = true;
 
-			const response = await api.get(getEndpoint(collection.value), {
-				params: {
-					fields: Array.from(fields),
-					filter: { [primaryKey.value]: { _in: ids.value } },
-				},
-			});
+      const response = await api.get(getEndpoint(collection.value), {
+        params: {
+          fields: Array.from(fields),
+          filter: { [primaryKey.value]: { _in: ids.value } },
+        },
+      });
 
-			displayItems.value = response.data.data;
-		} catch (err: any) {
-			unexpectedError(err);
-		} finally {
-			loading.value = false;
-		}
-	}
+      displayItems.value = response.data.data;
+    } catch (err: any) {
+      unexpectedError(err);
+    } finally {
+      loading.value = false;
+    }
+  }
 }
