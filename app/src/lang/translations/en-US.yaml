@@ -1521,6 +1521,36 @@ interfaces:
     link: Links
     button: Buttons
     error: Cannot perform action
+  qr-viewer:
+    qr-viewer: QR Code Viewer
+    description: Display live dynamic QR codes from values or templates with direct printing
+    template: QR Code Content / Template
+    template_note: Use fields like {{ id }}, {{ qr_data }}, or leave empty to use field value
+    title: Header / Title
+    subtitle: Description / Subtitle
+    size: Display Size
+    small: Small (120px)
+    medium: Medium (180px)
+    large: Large (240px)
+    error_correction: Error Correction Level
+    color: QR Code Color
+    background: Background Color
+    show_print: Show Print Button
+    show_download: Show Download Button
+    show_copy: Show Copy Button
+    print: Print QR
+    print_tooltip: Print dedicated QR label / card
+    download: Download
+    download_png: Download PNG
+    download_svg: Download SVG
+    download_tooltip: Download high-resolution QR image
+    copy_tooltip: Copy QR payload string
+    zoom_tooltip: Enlarge QR Code
+    copied_to_clipboard: QR data copied to clipboard
+    copy_failed: Failed to copy to clipboard
+    downloaded: QR Code downloaded successfully
+    empty_title: No QR data available
+    empty_subtitle: Configure a field value or dynamic template in field options
   select-multiple-checkbox:
     checkboxes: Checkboxes
     description: Choose between multiple options via checkboxes
